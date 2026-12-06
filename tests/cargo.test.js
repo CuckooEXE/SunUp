@@ -85,6 +85,17 @@ T.suite('cargo', function () {
     while (picks.length) { out.push(picks.pop()); if (picks.length) out.push(picks.shift()); }
     return out;
   }
+  // For each distance limit, the two countries either side of it: the farthest inside and the nearest outside.
+  function edges(s, limits) {
+    var pool = s.countries.filter(function (c) { return c.code !== s.target.code && clearCut(c, s.target); })
+      .sort(function (a, b) { return greatCircleKm(a, s.target) - greatCircleKm(b, s.target); }), out = [];
+    limits.forEach(function (km) {
+      var inside = pool.filter(function (c) { return greatCircleKm(c, s.target) <= km; }).pop();
+      var outside = pool.filter(function (c) { return greatCircleKm(c, s.target) > km; })[0];
+      [inside, outside].forEach(function (c) { if (c && out.indexOf(c) === -1) out.push(c); });
+    });
+    return out;
+  }
   // The share text: green for the answer, then yellow / orange / red by distance, white for unused guesses.
   function squares(list, target, pad) {
     var out = list.map(function (c) {
@@ -812,6 +823,21 @@ T.suite('cargo', function () {
     // The squares mean what they should: yellow within 2,000 km, orange within 5,000 km, red beyond.
     var one = function (km) { return squares([{ code: 'xx', lat: 0, lon: km / (2 * Math.PI * 6371 / 360) }], { code: 'yy', lat: 0, lon: 0 }, false); };
     t.eq([one(1500), one(2500), one(4900), one(5100), one(15000)], ['🟨', '🟧', '🟧', '🟥', '🟥']);
+  });
+
+  T.test('colour bands change at 2,000 and 5,000 km: rows and share squares either side of each line', async function (t) {
+    var s = await start(t), page = s.page, list = edges(s, [2000, 5000]).concat([s.target]);
+    t.ok(list.length >= 3 && list.length <= 5, 'there are countries to try');
+    list.forEach(function (c) { guess(page, c.name); });
+    list.slice(0, -1).forEach(function (c, i) {
+      var km = greatCircleKm(c, s.target);
+      t.eq(readRow(page, i), expected(c, s.target), c.name + ', ' + Math.round(km) + ' km away');
+      t.eq(readRow(page, i).band, km <= 5000 ? 'near' : 'miss');
+    });
+    await page.waitFor('.su-modal', CARD, 'the end card');
+    t.eq(page.text('.su-modal .cargo-end-squares'), squares(list, s.target, false));
+    page.clickText('Share', '.su-modal');
+    t.eq(page.shared, [shared(s, list.length + '/6', list)]);
   });
 
   T.test('six wrong guesses lose and reveal the answer', async function (t) {

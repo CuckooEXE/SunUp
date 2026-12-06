@@ -378,7 +378,7 @@
     } else if (done) {
       // Result recorded but the per-track detail is gone (storage cleared in part): show what we know.
       root.appendChild(h('section', { class: 'deepcut-intro' }, h('h2', { text: 'Already played' }),
-        h('p', { class: 'su-muted', text: 'Today’s score: ' + done.summary + '. Come back for the next pressing.' }), Sunup.countdownNode()));
+        h('p', { class: 'su-muted', text: 'Your score: ' + done.summary + '. Come back for the next pressing.' }), Sunup.countdownNode()));
     } else if (st.phase === 'play') {
       renderPlay();
     } else if (st.phase === 'reveal' && st.res[st.i]) {

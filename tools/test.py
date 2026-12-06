@@ -27,6 +27,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128      # tests fetch dozens of small files at once; the default queue of 5 drops some
+    daemon_threads = True
+
+
 class State:
     def __init__(self):
         self.done = threading.Event()
@@ -42,6 +47,12 @@ def make_handler(state, quiet):
 
         def log_message(self, fmt, *args):
             pass
+
+        def copyfile(self, source, outputfile):
+            try:
+                super().copyfile(source, outputfile)
+            except (BrokenPipeError, ConnectionResetError):
+                pass          # the browser moved on to the next page before this file finished
 
         def do_POST(self):
             length = int(self.headers.get("Content-Length") or 0)
@@ -105,7 +116,7 @@ def main():
     state = State()
     handler = functools.partial(make_handler(state, args.quiet), directory=str(ROOT))
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+        server = Server(("127.0.0.1", args.port), handler)
     except OSError as exc:
         print("Cannot listen on port %d (%s). Try --port." % (args.port, exc))
         return 2

@@ -385,7 +385,11 @@ T.suite('insideout', function () {
     var s = await start(t), page = s.page, leaf = leaves(s.list)[0];
     guess(page, leaf.answer);
     var el = clue(page, leaf.id);
-    if (el) el.click();               // a quick tap while it is still shrinking
+    t.ok(el && el.classList.contains('is-closing'), 'the solved clue is still on the line, shrinking');
+    el.click();                       // a quick tap while it is still shrinking
+    t.ok(!page.has('.insideout-picked'), 'no hint buttons for it');
+    page.key('Enter', el);            // nor from the keyboard
+    t.ok(!page.has('.insideout-clue.is-selected'));
     await folded(page, leaf.id);
     t.ok(!page.has('.insideout-picked'), 'no hint buttons for a clue that is already solved');
     t.ok(page.has('.insideout-tip'));
@@ -456,7 +460,8 @@ T.suite('insideout', function () {
     page.clickText('Share', '.su-modal');
     t.eq(page.shared[0], shareText(DAY, 78, marks, 1));
     t.eq(page.shared[0].split('\n')[2], 'Shell Shucker · 1 miss');
-    t.eq(page.texts('.insideout-ans.is-revealed'), [shown.answer]);
+    t.eq(saved(t).reveals, [shown.id]);
+    t.eq(saved(t).peeks, [peeked.id]);
     // The ranks, by score.
     t.eq([100, 99, 90, 89, 75, 74, 50, 49, 25, 24, 0].map(rank),
       ['Flawless Core', 'Kernel Cracker', 'Kernel Cracker', 'Shell Shucker', 'Shell Shucker', 'Layer Peeler', 'Layer Peeler', 'Husk Wrangler', 'Husk Wrangler', 'Made It to the Middle', 'Made It to the Middle']);

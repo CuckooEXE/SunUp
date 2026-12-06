@@ -379,6 +379,22 @@ T.suite('deepcut', function () {
     t.ok(!within1('zambia', 'gambai') && !within1('zambia', 'zam'));
   });
 
+  T.test('numbers get no typo forgiveness: 122 is not 12', async function (t) {
+    var f = await find(t, function (p) {
+      for (var i = 0; i < p.a.length; i++) {
+        var k = p.a[i][2].filter(function (key) { return /^\d{2,}$/.test(key); })[0];
+        if (k && !isKey(k + k.slice(-1), p) && (p.x || []).indexOf(k + k.slice(-1)) === -1) return { row: p.a[i], key: k, typed: k + k.slice(-1) };
+      }
+      return null;
+    });
+    if (!f) { t.log('no prompt in the archive has a number of two or more digits as an answer: nothing to check'); return; }
+    var page = await openAt(t, f);
+    await rejected(t, page, f.hit.typed);                // one digit too many
+    await rejected(t, page, f.hit.key + 's');            // no plurals of numbers either
+    await accepted(t, page, f, ' ' + f.hit.key + '. ', f.hit.row);
+    t.log('day ' + f.day + ': "' + f.hit.typed + '" refused, "' + f.hit.key + '" accepted for "' + f.hit.row[0] + '"');
+  });
+
   T.test('the reject list stops a wrong answer that is one typo from a right one', async function (t) {
     var f = await find(t, function (p) { return p.x && p.x.length ? p.x : null; });
     if (!f) { t.log('no prompt in the archive carries a reject list ("x"): nothing to check'); return; }

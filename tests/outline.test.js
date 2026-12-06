@@ -57,14 +57,24 @@ T.suite('outline', function () {
   }
   // n countries that are not the answer, spread from the nearest to the farthest, and ordered
   // far, near, far, near… so that rows in guessing order are not also in order of distance.
-  function wrongs(s, n, skip) {
-    var pool = s.countries.filter(function (c) {
-      return c.code !== s.target.code && clearCut(c, s.target) && (!skip || skip.indexOf(c.code) === -1);
-    }).sort(function (a, b) { return greatCircleKm(a, s.target) - greatCircleKm(b, s.target); });
+  function wrongs(s, n) {
+    var pool = s.countries.filter(function (c) { return c.code !== s.target.code && clearCut(c, s.target); })
+      .sort(function (a, b) { return greatCircleKm(a, s.target) - greatCircleKm(b, s.target); });
     if (pool.length < n) throw new Error('not enough countries to guess wrongly with');
     var picks = [], out = [];
     for (var i = 0; i < n; i++) picks.push(pool[n === 1 ? 0 : Math.round(i * (pool.length - 1) / (n - 1))]);
     while (picks.length) { out.push(picks.pop()); if (picks.length) out.push(picks.shift()); }
+    return out;
+  }
+  // For each distance limit, the two countries either side of it: the farthest inside and the nearest outside.
+  function edges(s, limits) {
+    var pool = s.countries.filter(function (c) { return c.code !== s.target.code && clearCut(c, s.target); })
+      .sort(function (a, b) { return greatCircleKm(a, s.target) - greatCircleKm(b, s.target); }), out = [];
+    limits.forEach(function (km) {
+      var inside = pool.filter(function (c) { return greatCircleKm(c, s.target) <= km; }).pop();
+      var outside = pool.filter(function (c) { return greatCircleKm(c, s.target) > km; })[0];
+      [inside, outside].forEach(function (c) { if (c && out.indexOf(c) === -1) out.push(c); });
+    });
     return out;
   }
   function squares(list, target) {
@@ -84,6 +94,7 @@ T.suite('outline', function () {
         r[0].forEach(function (c) { byCode[c.code] = c; });
         return { countries: r[0], byCode: byCode, count: r[1].count };
       });
+      cache.catch(function () { cache = null; });          // a failed load is not kept for the next test
     }
     return cache;
   }
@@ -99,6 +110,7 @@ T.suite('outline', function () {
         }
         return out;
       });
+      answersCache.catch(function () { answersCache = null; });
     }
     return answersCache;
   }
@@ -552,6 +564,20 @@ T.suite('outline', function () {
     t.eq(lines.length, 3);
     t.match(lines[1], /^(🟨|⬛){2}🟩$/u);
     list.forEach(function (c) { t.ok(!hasWord(text, c.name), 'the share text does not mention ' + c.name); });
+  });
+
+  T.test('"near" starts at 3,000 km: rows and share squares either side of the line', async function (t) {
+    var s = await start(t), page = s.page, list = edges(s, [3000]).concat([s.target]);
+    t.ok(list.length >= 2, 'there is a country to try');
+    list.forEach(function (c) { guess(page, c.name); });
+    list.slice(0, -1).forEach(function (c, i) {
+      var km = greatCircleKm(c, s.target);
+      t.eq(readRow(page, i), expected(c, s.target), c.name + ', ' + Math.round(km) + ' km away');
+      t.eq(readRow(page, i).band, km <= 3000 ? 'near' : 'far');
+    });
+    page.clickText('Share', '.outline-done');
+    t.eq(page.shared, ['Outline #' + s.number + ' ' + list.length + '/6\n' + squares(list, s.target) + '\n' + arrows(list, s.target)]);
+    t.eq(squares(list, s.target), list.map(function (c) { return c === s.target ? '🟩' : greatCircleKm(c, s.target) <= 3000 ? '🟨' : '⬛'; }).join(''));
   });
 
   T.test('six wrong guesses lose and reveal the answer', async function (t) {

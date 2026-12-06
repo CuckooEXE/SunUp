@@ -126,18 +126,19 @@
 
   /* ---------- puzzle data ---------- */
 
-  function json(path) {
+  // GET a file of the site. A request that fails at the network level (a busy local server dropping a
+  // connection) is tried again; an HTTP error is not.
+  function get(path, tries) {
     return fetch(new URL(path, ROOT).href, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + path);
-      return r.json();
+      return r;
+    }, function (e) {
+      if (tries <= 1) throw new Error('could not fetch ' + path + ': ' + (e && e.message || e));
+      return sleep(150).then(function () { return get(path, tries - 1); });
     });
   }
-  function text(path) {
-    return fetch(new URL(path, ROOT).href, { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + path);
-      return r.text();
-    });
-  }
+  function json(path) { return get(path, 4).then(function (r) { return r.json(); }); }
+  function text(path) { return get(path, 4).then(function (r) { return r.text(); }); }
   // The puzzle file a game loads on a given day: resources/<slug>/<day mod count>.json
   function puzzle(slug, day) {
     return json('resources/' + slug + '/meta.json').then(function (meta) {
@@ -379,6 +380,12 @@
 
   var listEl, summaryEl, results = [], running = false;
 
+  function stageSize() {
+    var desktop = params.get('size') === 'desktop';
+    frame.style.width = desktop ? '1000px' : '';
+    frame.style.height = desktop ? '800px' : '';
+  }
+
   function selected() {
     var only = (params.get('only') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var grep = (params.get('grep') || '').toLowerCase();
@@ -403,9 +410,24 @@
     return li;
   }
 
+  // Empty the stage and wait for the old page to go. A page may save on its way out (pagehide), so
+  // this has to happen before storage is wiped for the next test or put back at the end of a run.
+  function blank() {
+    return new Promise(function (resolve) {
+      var here = '';
+      try { here = frame.contentWindow.location.href; } catch (e) { /* not ours to read */ }
+      if (here === 'about:blank') return resolve();
+      var timer = setTimeout(done, 3000);
+      function done() { clearTimeout(timer); frame.removeEventListener('load', done); resolve(); }
+      frame.addEventListener('load', done);
+      frame.src = 'about:blank';
+    });
+  }
+
   function runOne(item, li) {
     var t = new Context(), start = Date.now(), timer;
     store.fresh();
+    stageSize();                 // undo any t.viewport() from the test before
     li.className = 'running';
     li.scrollIntoView({ block: 'nearest' });
     var timeout = new Promise(function (_, reject) {
@@ -454,10 +476,11 @@
     summaryEl.textContent = 'Running ' + items.length + ' tests…';
     backup();
     var chain = Promise.resolve();
-    items.forEach(function (item, i) { chain = chain.then(function () { return runOne(item, rows[i]); }); });
-    return chain.then(function () {
+    items.forEach(function (item, i) {
+      chain = chain.then(blank).then(function () { return runOne(item, rows[i]); });
+    });
+    return chain.then(blank).then(function () {
       restore();
-      frame.src = 'about:blank';
       var failed = results.filter(function (r) { return !r.ok; });
       var out = { total: results.length, passed: results.length - failed.length, failed: failed.length,
         ms: Date.now() - started, userAgent: navigator.userAgent, results: results };
@@ -478,7 +501,7 @@
     frame = document.getElementById('stage');
     listEl = document.getElementById('list');
     summaryEl = document.getElementById('summary');
-    if (params.get('size') === 'desktop') { frame.style.width = '1000px'; frame.style.height = '800px'; }
+    stageSize();
     restore();        // in case an earlier run was cut short
     var items = selected();
     items.forEach(row);

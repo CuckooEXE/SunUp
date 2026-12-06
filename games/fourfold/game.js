@@ -214,17 +214,44 @@
     }
 
     /* ----- sizing: shrink the label of any tile whose longest word would overflow ----- */
+    var MIN_TYPE = 8;      // px; smaller than this is not readable
+    // The largest type size, at or below the tile's own, at which `text` is no wider than `avail`.
+    function sizeFor(text, base, avail) {
+      measurer.style.fontSize = '';
+      measurer.textContent = text;
+      var width = measurer.offsetWidth || text.length * base * 0.72, size = base;
+      if (width > avail) {
+        size = Math.floor(base * avail / width * 10) / 10;
+        // Small text is set a little wider than a straight scale-down predicts: measure again at the
+        // new size and keep going until it really fits.
+        for (var i = 0; i < 6 && size > 4; i++) {
+          measurer.style.fontSize = size + 'px';
+          var now = measurer.offsetWidth;
+          if (!now || now <= avail) break;
+          size = Math.floor(size * avail / now * 10) / 10 - 0.1;
+        }
+        measurer.style.fontSize = '';
+      }
+      return size;
+    }
     function fitTile(btn) {
-      var label = btn.firstChild;
+      var label = btn.firstChild, word = btn.getAttribute('data-word');
       label.style.fontSize = '';
+      label.textContent = word;
       var avail = btn.clientWidth - 10;
       if (avail <= 0) return;
       var base = parseFloat(window.getComputedStyle(measurer).fontSize) || 15;
-      var parts = btn.getAttribute('data-word').split(' '), longest = '';
-      parts.forEach(function (p) { if (p.length > longest.length) longest = p; });
-      measurer.textContent = longest;
-      var width = measurer.offsetWidth || longest.length * base * 0.72;
-      if (width > avail) label.style.fontSize = Math.max(8, Math.floor(base * avail / width * 10) / 10) + 'px';
+      var longest = '';
+      word.split(' ').forEach(function (p) { if (p.length > longest.length) longest = p; });
+      var size = sizeFor(longest, base, avail);
+      if (size < MIN_TYPE && longest.length >= 8) {
+        // Too long to stay readable on one line (BREASTSTROKE on a 320 px phone): break the word in
+        // two at a soft hyphen and size the halves instead.
+        var cut = Math.ceil(longest.length / 2);
+        label.textContent = word.replace(longest, longest.slice(0, cut) + '\u00AD' + longest.slice(cut));
+        size = sizeFor(longest.slice(0, cut) + '-', base, avail);
+      }
+      if (size < base) label.style.fontSize = Math.max(MIN_TYPE, size) + 'px';
     }
     function fitAll() {
       Object.keys(tiles).forEach(function (w) { if (tiles[w].isConnected) fitTile(tiles[w]); });

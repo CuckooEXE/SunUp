@@ -162,6 +162,7 @@ T.suite('fourfold', function () {
     t.eq([saved.guesses, saved.solved, saved.mistakes], [[], [], 0]);
     await page.waitFor(function () { return !page.has('.ff-moving'); }, 2000, 'the tiles to settle');
     t.ok(tiles(page).every(function (el) { return !el.style.transform; }), 'no tile is left out of place');
+    settle(page);
     var cols = {}, rows = {};
     tiles(page).forEach(function (el) { var r = el.getBoundingClientRect(); cols[Math.round(r.left)] = 1; rows[Math.round(r.top)] = 1; });
     t.eq([Object.keys(cols).length, Object.keys(rows).length], [4, 4], 'still a four by four grid');
@@ -302,8 +303,9 @@ T.suite('fourfold', function () {
     var done = t.store.get(DONE);
     t.eq([done.won, done.score, done.summary], [false, '4 mistakes', 'Missed'], 'the loss is recorded at once');
     t.eq(page.$$('.ff-controls button').map(function (b) { return b.disabled; }), [true, true, true]);
-    tile(page, group(P, 0).words[0]).click();
-    t.eq(page.$$('.ff-bar').length, 1);
+    var shown = picked(page);
+    tile(page, group(P, 1).words[3]).click();
+    t.eq(picked(page), shown, 'the board no longer takes picks');
     await page.waitFor('.su-modal', 10000, 'the end card');
     t.eq(bars(page), [found, group(P, 0), group(P, 1), group(P, 3)].map(bar), 'the missing groups are shown, easiest first');
     t.eq(tiles(page).length, 0);
@@ -517,12 +519,50 @@ T.suite('fourfold', function () {
 
   /* ---------- layout ---------- */
 
-  T.test('fits a phone screen without sideways scrolling', async function (t) {
+  function stage() { return document.getElementById('stage'); }
+  // How far (px) a tile's word reaches past the inside of the tile's border, where it is cut off. 0 = it fits.
+  function overhang(page, el) {
+    var range = page.doc.createRange();
+    range.selectNodeContents(el.querySelector('.ff-label'));
+    var ink = range.getBoundingClientRect(), box = el.getBoundingClientRect(), cs = page.win.getComputedStyle(el);
+    var bx = parseFloat(cs.borderLeftWidth) || 0, by = parseFloat(cs.borderTopWidth) || 0;
+    return Math.max(0, box.left + bx - ink.left, ink.right - (box.right - bx), box.top + by - ink.top, ink.bottom - (box.bottom - by));
+  }
+  // Resize the stage. The game re-fits its labels on the window's resize event, which a browser only
+  // delivers to a page it is drawing, so send one by hand in case the stage is off screen.
+  async function resize(t, page, size) {
+    viewport(t, size[0], size[1]);
+    page.win.dispatchEvent(new page.win.Event('resize'));
+    await page.sleep(250);
+  }
+  // For a failure message: the elements that reach past the right edge of the screen.
+  function sticking(page) {
+    var wide = page.doc.documentElement.clientWidth;
+    return page.$$('body *').filter(function (el) { return el.getBoundingClientRect().right > wide + 0.5; }).map(function (el) {
+      var cs = page.win.getComputedStyle(el);
+      return el.tagName.toLowerCase() + '.' + String(el.className).replace(/ /g, '.') + ' to ' + Math.round(el.getBoundingClientRect().right) +
+        (cs.transform !== 'none' ? ' transform ' + cs.transform : '') + (cs.animationName !== 'none' ? ' animation ' + cs.animationName : '');
+    }).slice(0, 6).join(', ') || 'nothing';
+  }
+  // Layout is judged at rest. A stage that is not being drawn (a hidden pane or a background tab) does not
+  // move its animations and transitions on, so bring any that are still going to their end.
+  function settle(page) {
+    if (!page.doc.getAnimations) return;
+    page.doc.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) { /* endless ones stay */ } });
+  }
+  // Give the page under test a viewport of exactly w × h (t.viewport sizes the stage, border included).
+  function viewport(t, w, h) {
+    var frame = stage();
+    t.viewport(w + frame.offsetWidth - frame.clientWidth, h + frame.offsetHeight - frame.clientHeight);
+  }
+
+  T.test('fits a phone screen without sideways scrolling, and re-fits its words when the screen changes', async function (t) {
     var s = await start(t), page = s.page, P = s.P;
-    var frame = page.win.frameElement, was = [frame.style.width, frame.style.height];
+    var frame = stage(), was = [frame.style.width, frame.style.height];
     function check(size, what) {
+      settle(page);
       var root = page.doc.documentElement, wide = root.clientWidth, at = size[0] + ' px wide, ' + what + ': ';
-      t.ok(root.scrollWidth <= wide, at + 'the page does not scroll sideways (' + root.scrollWidth + ' > ' + wide + ')');
+      t.ok(root.scrollWidth <= wide, at + 'the page does not scroll sideways (' + root.scrollWidth + ' > ' + wide + '; sticking out: ' + sticking(page) + ')');
       ['.ff-board', '.ff-status', '.ff-pips'].concat(page.visible('.ff-controls') ? ['.ff-controls'] : ['.ff-result']).forEach(function (sel) {
         var r = page.$(sel).getBoundingClientRect();
         t.ok(r.width > 0 && r.left >= 0 && r.right <= wide + 0.5, at + sel + ' is on screen (' + r.left + ' to ' + r.right + ')');
@@ -533,12 +573,10 @@ T.suite('fourfold', function () {
       });
       var cols = {};
       tiles(page).forEach(function (el) {
-        var r = el.getBoundingClientRect(), lab = el.querySelector('.ff-label'), w = wordOf(el);
+        var r = el.getBoundingClientRect(), w = wordOf(el), over = overhang(page, el);
         cols[Math.round(r.left)] = 1;
         t.ok(r.left >= 0 && r.right <= wide + 0.5 && r.width >= 50 && r.height >= 44, at + 'tile ' + w + ' is on screen and big enough to tap');
-        t.ok(lab.scrollWidth <= lab.clientWidth + 1 && el.scrollWidth <= el.clientWidth + 1, at + w + ' fits its tile');
-        var lr = lab.getBoundingClientRect();
-        t.ok(lr.top >= r.top - 0.5 && lr.bottom <= r.bottom + 0.5, at + w + ' is not cut off top or bottom');
+        t.ok(over <= 0.5, at + w + ' is not cut off by its tile (' + over.toFixed(1) + ' px lost)');
       });
       if (tiles(page).length) t.eq(Object.keys(cols).length, 4, at + 'four columns');
       page.$$('.ff-bar').forEach(function (li) {
@@ -549,22 +587,19 @@ T.suite('fourfold', function () {
     var sizes = [[320, 568], [375, 667], [420, 780]];
     try {
       for (var i = 0; i < sizes.length; i++) {
-        t.viewport(sizes[i][0], sizes[i][1]);
-        await page.sleep(250);                             // labels are re-fitted shortly after a resize
+        await resize(t, page, sizes[i]);
         check(sizes[i], 'at the start');
       }
       await find(page, group(P, 3));
       await find(page, group(P, 1));
       for (i = 0; i < sizes.length; i++) {
-        t.viewport(sizes[i][0], sizes[i][1]);
-        await page.sleep(250);
+        await resize(t, page, sizes[i]);
         check(sizes[i], 'with two groups found');
       }
       await find(page, group(P, 0));
       await find(page, group(P, 2));
       await page.waitFor('.su-modal', 4000, 'the end card');
-      t.viewport(320, 568);
-      await page.sleep(100);
+      await resize(t, page, [320, 568]);
       var box = page.modal().getBoundingClientRect();
       t.ok(box.left >= 0 && box.right <= page.doc.documentElement.clientWidth, 'the end card fits a 320 px screen');
       page.closeModal();
@@ -575,33 +610,66 @@ T.suite('fourfold', function () {
     }
   });
 
-  T.test('the longest word in any puzzle still fits its tile on a small phone', async function (t) {
-    var meta = await t.json('resources/fourfold/meta.json'), jobs = [];
-    for (var n = 0; n < meta.count; n++) jobs.push(t.json('resources/fourfold/' + n + '.json'));
-    var all = await Promise.all(jobs), day = 0, longest = '';
-    all.forEach(function (P, n) {
-      t.eq(sorted(P.groups.map(function (g) { return g.level; })), [0, 1, 2, 3], 'puzzle ' + n + ' has one group of each level');
-      allWords(P).forEach(function (w) {
-        w.split(' ').forEach(function (part) { if (part.length > longest.length) { longest = part; day = n; } });
+  /* ---------- every puzzle ---------- */
+
+  var library = null;                // every puzzle file, fetched once: [puzzle, …] by number
+  function puzzles(t) {
+    if (!library) {
+      library = t.json('resources/fourfold/meta.json').then(function (meta) {
+        var jobs = [];
+        for (var n = 0; n < meta.count; n++) jobs.push(t.json('resources/fourfold/' + n + '.json'));
+        return Promise.all(jobs);
       });
-      t.eq(sorted(allWords(P)).filter(function (w, i, a) { return i && a[i - 1] === w; }), [], 'puzzle ' + n + ' has sixteen different words');
-    });
-    t.log('longest unbroken word: ' + longest + ' (puzzle ' + day + ')');
-    var page = (await start(t, day)).page;
-    var frame = page.win.frameElement, was = [frame.style.width, frame.style.height];
-    try {
-      t.viewport(320, 568);
-      await page.sleep(250);
-      var root = page.doc.documentElement;
-      t.ok(root.scrollWidth <= root.clientWidth, 'no sideways scrolling');
-      tiles(page).forEach(function (el) {
-        var lab = el.querySelector('.ff-label'), w = wordOf(el);
-        t.ok(lab.scrollWidth <= lab.clientWidth + 1 && el.scrollWidth <= el.clientWidth + 1, w + ' fits its tile');
-        t.ok(parseFloat(page.win.getComputedStyle(lab).fontSize) >= 8, w + ' is still legible');
-      });
-    } finally {
-      frame.style.width = was[0];
-      frame.style.height = was[1];
     }
+    return library;
+  }
+  function longestPart(P) {          // the longest unbroken run of letters on the board
+    var best = '';
+    allWords(P).forEach(function (w) { w.split(' ').forEach(function (part) { if (part.length > best.length) best = part; }); });
+    return best;
+  }
+
+  T.test('every puzzle has four groups of four different words, one group of each level', async function (t) {
+    var all = await puzzles(t);
+    t.ok(all.length >= 100, 'at least 100 puzzles (has ' + all.length + ')');
+    all.forEach(function (P, n) {
+      t.eq(sorted(P.groups.map(function (g) { return g.level; })), [0, 1, 2, 3], 'levels in puzzle ' + n);
+      t.eq(P.groups.map(function (g) { return g.words.length; }), [4, 4, 4, 4], 'group sizes in puzzle ' + n);
+      t.eq(sorted(allWords(P)).filter(function (w, i, a) { return i && a[i - 1] === w; }), [], 'repeated words in puzzle ' + n);
+      t.ok(P.groups.every(function (g) { return typeof g.title === 'string' && g.title.trim(); }), 'every group of puzzle ' + n + ' names its link');
+    });
+  });
+
+  // Words are shrunk to fit their tiles. Try every puzzle that has a word of ten letters or more
+  // (or, failing that, the puzzles with the longest word there is) on a narrow screen.
+  [375, 320].forEach(function (wide) {
+    T.test('long words are not cut off by their tiles on a ' + wide + ' px wide phone', async function (t) {
+      var all = await puzzles(t), most = 0, days = [], cut = [];
+      all.forEach(function (P) { most = Math.max(most, longestPart(P).length); });
+      all.forEach(function (P, n) { if (longestPart(P).length >= Math.min(10, most)) days.push(n); });
+      days.sort(function (a, b) { return longestPart(all[b]).length - longestPart(all[a]).length || a - b; });
+      days = days.slice(0, 30);
+      t.log(days.length + ' puzzles tried, longest word first: ' + days.slice(0, 5).map(function (n) { return longestPart(all[n]) + ' (#' + n + ')'; }).join(', ') + ' …');
+      var frame = stage(), was = [frame.style.width, frame.style.height];
+      try {
+        viewport(t, wide, 640);
+        for (var i = 0; i < days.length; i++) {
+          var page = await t.open('games/fourfold/?day=' + days[i], { wait: '.ff-tile' });
+          var root = page.doc.documentElement, where = 'puzzle ' + days[i];
+          t.eq(page.win.innerWidth, wide, 'the stage is ' + wide + ' px wide');
+          t.eq(tiles(page).length, 16, where);
+          t.ok(root.scrollWidth <= root.clientWidth, where + ': no sideways scrolling');
+          tiles(page).forEach(function (el) {
+            var over = overhang(page, el), type = parseFloat(page.win.getComputedStyle(el.querySelector('.ff-label')).fontSize);
+            t.ok(type >= 8, where + ': ' + wordOf(el) + ' is still legible (' + type + ' px type)');
+            if (over > 0.5) cut.push(wordOf(el) + ' (' + where + ': ' + over.toFixed(1) + ' px cut off at ' + type + ' px type)');
+          });
+        }
+        t.eq(cut, [], 'words cut off at ' + wide + ' px');
+      } finally {
+        frame.style.width = was[0];
+        frame.style.height = was[1];
+      }
+    });
   });
 });

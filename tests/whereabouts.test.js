@@ -49,13 +49,41 @@ T.suite('whereabouts', function () {
 
   function near(a, b, tol) { return Math.abs(a - b) <= (tol === undefined ? 1e-6 : tol); }
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
-  // Two animation frames: whatever the game asked to draw has been drawn.
-  function painted(page) {
-    return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { reject(new Error('the page is not painting (is the browser tab hidden?)')); }, 4000);
-      page.win.requestAnimationFrame(function () { page.win.requestAnimationFrame(function () { clearTimeout(timer); resolve(); }); });
-    });
+  // The map draws and animates on animation frames, and a browser gives none to a page nobody can see
+  // (a background tab, a covered or hidden pane), without always saying so in document.hidden. So that
+  // the suite runs there too, every frame the page asks for is also put on a short timer: whichever of
+  // the two comes first runs it, once. A test can also have the waiting frames run at once, see painted().
+  // Called as soon as a page has loaded.
+  function keepFramesComing(page) {
+    var W = page.win;
+    if (W.__drawNow) return;
+    var real = W.requestAnimationFrame.bind(W), waiting = {}, seq = 0;
+    W.__drawNow = function () {
+      Object.keys(waiting).forEach(function (id) {
+        var fn = waiting[id];
+        if (!fn) return;
+        delete waiting[id];
+        fn(W.performance.now());
+      });
+    };
+    W.requestAnimationFrame = function (callback) {
+      var id = ++seq;
+      waiting[id] = callback;
+      function run(ts) {
+        var fn = waiting[id];
+        if (!fn) return;
+        delete waiting[id];
+        fn(typeof ts === 'number' ? ts : W.performance.now());
+      }
+      real(run);
+      W.setTimeout(function () { run(); }, 40);
+      return id;
+    };
+    W.cancelAnimationFrame = function (id) { delete waiting[id]; };
   }
+  // Run the frames the page is waiting for, now: whatever the game has asked to draw gets drawn, as it
+  // would be a moment later anyway. (Safe to await; it returns nothing.)
+  function painted(page) { page.win.__drawNow(); }
   // The view on screen, from the map's own SVG: page position of the drawing area, pixels per degree,
   // and the "world" point (degrees from the top-left corner of the map) at its top-left and centre.
   function view(page) {
@@ -97,14 +125,14 @@ T.suite('whereabouts', function () {
   }
   // Wait for an animated zoom to arrive at `s` pixels per degree and come to rest.
   async function scaleIs(page, s, label) {
-    await page.waitFor(function () { return near(view(page).s / s, 1, 2e-3); }, 4000, label || 'the map to reach ' + s.toFixed(3) + ' px per degree');
+    await page.waitFor(function () { painted(page); return near(view(page).s / s, 1, 2e-3); }, 4000, label || 'the map to reach ' + s.toFixed(3) + ' px per degree');
     var last = '';
-    for (var i = 0; i < 30; i++) {
+    for (var i = 0; i < 40; i++) {            // nearly there: let the last frames of the glide play out
+      painted(page);
       var now = page.$('.wb-map-base').getAttribute('viewBox');
       if (now === last) return;
       last = now;
-      await painted(page);
-      await painted(page);
+      await page.sleep(30);
     }
   }
   // Play like a careful player: scroll in on the spot as far as the map goes, then click it.
@@ -130,6 +158,7 @@ T.suite('whereabouts', function () {
   /* ----- starting a page ----- */
 
   async function ready(page) {
+    keepFramesComing(page);
     await page.waitFor('.wb-map-base[viewBox]', 8000);
     await painted(page);
     return page;
@@ -215,7 +244,7 @@ T.suite('whereabouts', function () {
     t.ok(page.$$('.wb-land path').length > 150, 'the countries are drawn');
     t.ok(!page.$('#game').classList.contains('is-finished') && !page.visible('.wb-summary'), 'no summary yet');
     await page.waitFor(function () { var i = page.$('.wb-img'); return i.complete && i.naturalWidth > 0; }, 8000, 'the photograph to load');
-    t.ok(!page.$('.wb-photo-btn').classList.contains('is-broken'));
+    t.ok(!page.$('.wb-photo-btn').classList.contains('is-broken'), 'the photograph is not marked as broken');
     page.key('Enter');                 // nothing focused: Enter is the main button, and there is no pin yet
     await page.waitToast(/Drop a pin on the map first/);
     t.eq(saved(t), null, 'nothing was saved');
@@ -327,6 +356,26 @@ T.suite('whereabouts', function () {
     t.ok(!pinShown(page), 'the next photo starts without a pin');
   });
 
+  T.test('keyboard players keep their place: focus goes from Confirm to Next to the map', async function (t) {
+    var page = (await start(t)).page;
+    page.$(MAP).focus();
+    page.key('ArrowDown', MAP);
+    mainBtn(page).focus();
+    mainBtn(page).click();                         // Confirm pressed from the keyboard
+    await page.waitFor(function () { return page.has('.wb-result') && !mainBtn(page).disabled; }, 6000, 'the reveal to finish');
+    t.eq(page.text(page.doc.activeElement), 'Next photo', 'focus is on Next once the answer is drawn');
+    page.doc.activeElement.click();
+    t.eq(page.text('.wb-prompt'), 'Photo 2 of 3: where was it taken?');
+    t.ok(page.doc.activeElement === page.$(MAP), 'and then on the map, so the arrow keys work straight away');
+    page.key('ArrowDown');
+    t.eq(saved(t).pin, { lat: 0, lon: 0 });
+    // With the mouse, focus is left alone.
+    page.doc.activeElement.blur();
+    page.clickText('Confirm guess', '.wb-panel');
+    await page.waitFor(function () { return page.has('.wb-result') && !mainBtn(page).disabled; }, 6000, 'the reveal to finish');
+    t.ok(page.doc.activeElement === page.doc.body, 'a mouse click does not move the focus');
+  });
+
   T.test('zoom buttons, zoom keys, the scroll wheel and the whole-world button', async function (t) {
     var page = (await start(t)).page, lim = limits(page);
     page.tap('.wb-zoom button[aria-label="Zoom out"]');
@@ -379,7 +428,7 @@ T.suite('whereabouts', function () {
     page.tap('.wb-zoom button[aria-label="Show the whole world"]');
     await scaleIs(page, lim.min, 'the ◎ button to show the whole world');
     v = view(page);
-    t.ok(near(v.cx, 180, 0.02) && near(v.cy, 90, 0.02));
+    t.ok(near(v.cx, 180, 0.02) && near(v.cy, 90, 0.02), 'the whole world is centred again');
     t.eq(page.text('.wb-readout'), 'Pin: France · 46.50°N, 2.50°E');
   });
 
@@ -393,7 +442,7 @@ T.suite('whereabouts', function () {
     wheel(page, v.left + v.W / 2, v.top + v.H / 2, -600);
     wheel(page, v.left + v.W / 2, v.top + v.H / 2, -600);
     await painted(page);
-    t.ok(near(view(page).s / lim.min, 4, 1e-2));
+    t.ok(near(view(page).s / lim.min, 4, 1e-2), 'two wheel notches: four times the whole-world scale');
     var from = { x: v.left + 200, y: v.top + 120 }, held = geoAt(page, from.x, from.y);
     page.pointer(MAP, 'pointerdown', from.x, from.y);
     page.pointer(MAP, 'pointermove', from.x - 30, from.y - 12);
@@ -401,7 +450,7 @@ T.suite('whereabouts', function () {
     page.pointer(MAP, 'pointermove', from.x - 70, from.y + 25);
     page.pointer(MAP, 'pointerup', from.x - 70, from.y + 25);
     await painted(page);
-    t.ok(!el.classList.contains('is-dragging'));
+    t.ok(!el.classList.contains('is-dragging'), 'the dragging mark is gone once the map is let go');
     var after = geoAt(page, from.x - 70, from.y + 25);
     t.ok(near(after.lat, held.lat, 0.05) && near(after.lon, held.lon, 0.05), 'the place that was grabbed followed the pointer');
     t.ok(!pinShown(page) && saved(t) === null, 'panning drops no pin');
@@ -490,7 +539,7 @@ T.suite('whereabouts', function () {
     t.eq(page.text('.wb-prompt'), 'Measuring…', 'Enter cannot skip the measuring either');
     t.eq(saved(t).guesses, [pin], 'the guess is saved at once');
     t.eq(saved(t).seen, 0);
-    t.ok(page.$(MAP).classList.contains('is-revealed'));
+    t.ok(page.$(MAP).classList.contains('is-revealed'), 'the map is marked as revealed');
     await page.waitFor(function () { return page.has('.wb-result') && !mainBtn(page).disabled; }, 6000, 'the reveal to finish');
     await page.waitFor(function () { return page.text('.wb-pts') === '+' + num(pts); }, 4000, 'the points to count up to +' + num(pts));
     t.eq(page.text('.wb-headline'), dist(d) + ' away +' + num(pts));
@@ -527,7 +576,7 @@ T.suite('whereabouts', function () {
     t.eq(page.text('.wb-credit'), HIDDEN_CREDIT);
     await painted(page);
     t.ok(!pinShown(page) && !shown(page.$('.wb-truth')) && !page.$$('.wb-line').some(shown), 'a clean map for the next photo');
-    t.ok(!page.$(MAP).classList.contains('is-revealed'));
+    t.ok(!page.$(MAP).classList.contains('is-revealed'), 'the map is no longer marked as revealed');
     t.ok(near(view(page).s, limits(page).min, 1e-3), 'showing the whole world again');
     t.ok(mainBtn(page).disabled, 'and Confirm waits for a new pin');
   });
@@ -547,7 +596,7 @@ T.suite('whereabouts', function () {
       t.eq(page.text('.wb-total'), num(5000 * (i + 1)) + ' / 15,000');
       t.eq(mainBtn(page).textContent, i < 2 ? 'Next photo' : 'See results');
       t.eq(!!t.store.get(DONE), i === 2, 'the result is recorded with the third guess, not before');
-      t.ok(!page.modal());
+      t.ok(!page.modal(), 'no dialog is open');
       mainBtn(page).click();
     }
     await page.waitFor('.su-modal', 4000, 'the end card');
@@ -570,7 +619,7 @@ T.suite('whereabouts', function () {
     t.ok(page.modal(), 'sharing keeps the card open');
     page.closeModal();
     // Behind the card: the summary.
-    t.ok(page.$('#game').classList.contains('is-finished') && page.visible('.wb-summary'));
+    t.ok(page.$('#game').classList.contains('is-finished') && page.visible('.wb-summary'), 'the day is marked finished and the summary is shown');
     t.eq(page.text('.wb-summary h2'), 'Human compass!');
     t.eq(page.text('.wb-summary-total'), '15,000 / 15,000 points');
     t.eq(page.texts('.wb-row-main b'), rounds.map(function (r) { return norm(r.place); }));
@@ -636,14 +685,14 @@ T.suite('whereabouts', function () {
     var page = await ready(await t.open('games/' + SLUG + '/?day=' + DAY));
     await page.waitFor('.wb-result');
     var d = km(guess.lat, guess.lon, r.lat, r.lon);
-    t.ok(d <= Math.PI * 6371.0088 + 1e-6);
+    t.ok(d <= Math.PI * 6371.0088 + 1e-6, 'no two places are more than half the globe apart');
     t.eq(page.text('.wb-headline'), dist(d) + ' away +' + num(points(d)));
     if (Math.abs(r.lon - guess.lon) > 180) {
       t.eq(page.$$('.wb-line').map(shown), [true, true], 'the line leaves one edge of the map and comes back on the other');
       t.ok(near(view(page).s, limits(page).min, 1e-3), 'the whole world is shown');
       var a = page.$$('.wb-line')[0], b = page.$$('.wb-line')[1], W = view(page).W;
       var outA = Number(a.getAttribute('x2')), inB = Number(b.getAttribute('x1'));
-      t.ok((outA < 0 && inB > W) || (outA > W && inB < 0), 'one half runs off the left edge, the other in from the right (or the reverse)');
+      t.ok((outA <= 0 && inB >= W) || (outA >= W && inB <= 0), 'one half runs off one edge of the world, the other comes in from the opposite edge');
     } else {
       t.log('photo 1 of day ' + DAY + ' lies on the prime meridian: no date-line crossing to check');
     }
@@ -653,7 +702,7 @@ T.suite('whereabouts', function () {
     var s = await start(t), page = s.page, rounds = s.rounds;
     await pinAt(page, rounds[0].lat, rounds[0].lon);
     var pin = saved(t).pin, readout = page.text('.wb-readout');
-    t.ok(pin && near(pin.lat, rounds[0].lat, 0.05) && near(pin.lon, rounds[0].lon, 0.05));
+    t.ok(pin && near(pin.lat, rounds[0].lat, 0.05) && near(pin.lon, rounds[0].lon, 0.05), 'the pin was saved where it was dropped');
     await page.reload();
     await ready(page);
     t.ok(pinShown(page), 'the pin is back after a reload');
@@ -668,12 +717,12 @@ T.suite('whereabouts', function () {
     await ready(page);
     await page.waitFor('.wb-result');
     t.eq(mainBtn(page).textContent, 'Next photo');
-    t.ok(!mainBtn(page).disabled);
+    t.ok(!mainBtn(page).disabled, 'the button is enabled');
     t.eq(page.text('.wb-pts'), '+5,000');
     t.eq(page.text('.wb-place'), rounds[0].place + ' — Spot on');
     t.eq(page.$('.wb-img').alt, rounds[0].title);
     t.eq(page.texts('.wb-chip'), ['1 · 5,000', '2', '3']);
-    t.ok(shown(page.$('.wb-truth')) && pinShown(page));
+    t.ok(shown(page.$('.wb-truth')) && pinShown(page), 'the answer and the pin are both back on the map');
     mainBtn(page).click();
     t.eq(page.text('.wb-prompt'), 'Photo 2 of 3: where was it taken?');
     await page.reload();
@@ -709,7 +758,7 @@ T.suite('whereabouts', function () {
     var page = await ready(await t.open('games/' + SLUG + '/?day=' + DAY));
     var want = expected(rounds, guesses, 6), done = t.store.get(DONE);
     t.eq([done.won, done.score, done.summary], [want.total >= 9000, want.total, num(want.total) + ' pts'], 'a finished day without a result gets one');
-    t.ok(!page.modal());
+    t.ok(!page.modal(), 'no dialog is open');
     t.eq(page.text('.wb-summary h2'), heading(want.total));
     t.eq(page.texts('.wb-chip'), want.res.map(function (r, i) { return (i + 1) + ' · ' + num(r.pts); }));
     t.eq(page.$$('.wb-chip').map(function (c) { return c.getAttribute('aria-label'); }),
@@ -726,7 +775,7 @@ T.suite('whereabouts', function () {
       t.eq(page.text('.wb-place'), r.place + ' — ' + verdict(want.res[i].pts));
       t.eq(page.$$('.wb-row').map(function (row) { return row.getAttribute('aria-pressed'); }), [0, 1, 2].map(function (n) { return String(n === i); }));
       t.eq(page.$$('.wb-chip').map(function (c) { return c.getAttribute('aria-pressed'); }), [0, 1, 2].map(function (n) { return String(n === i); }));
-      t.ok(page.$$('.wb-row')[i].classList.contains('is-current'));
+      t.ok(page.$$('.wb-row')[i].classList.contains('is-current'), 'the row of the photo on screen is highlighted');
     }
     showing(0);
     page.$$('.wb-row')[1].click();
@@ -746,7 +795,7 @@ T.suite('whereabouts', function () {
     page.key('Enter');
     await painted(page);
     t.eq(saved(t).guesses, guesses);
-    t.ok(page.visible('.wb-summary') && !page.modal());
+    t.ok(page.visible('.wb-summary') && !page.modal(), 'the summary is still there and no dialog opened');
   });
 
   T.test('"Photo credits" lists today\'s three photographs and every photo in the game', async function (t) {
@@ -773,14 +822,14 @@ T.suite('whereabouts', function () {
     t.includes(page.text('.whereabouts-credits'), 'All photographs come from Wikimedia Commons');
     t.includes(page.text('.whereabouts-credits'), all.map);
     page.clickText('Close', '.su-modal');
-    t.ok(!page.modal());
+    t.ok(!page.modal(), 'no dialog is open');
   });
 
   T.test('a result whose guesses are gone still shows the places, without scores', async function (t) {
     var rounds = (await t.puzzle(SLUG, DAY)).rounds;
     t.store.set(DONE, { won: true, score: 12345, summary: '12,345 pts', at: 1767700000000 });
     var page = await ready(await t.open('games/' + SLUG + '/?day=' + DAY));
-    t.ok(page.visible('.wb-summary'));
+    t.ok(page.visible('.wb-summary'), 'the summary is shown');
     t.eq(page.text('.wb-summary h2'), 'Today’s places');
     t.eq(page.text('.wb-total'), 'Played');
     t.eq(page.texts('.wb-chip'), ['1', '2', '3']);
@@ -801,7 +850,7 @@ T.suite('whereabouts', function () {
     var page = await ready(await t.open('games/' + SLUG + '/?day=' + DAY));
     t.eq(page.text('.wb-prompt'), 'Photo 1 of 3: where was it taken?');
     t.eq(page.text('.wb-total'), '0 / 15,000');
-    t.ok(!pinShown(page));
+    t.ok(!pinShown(page), 'no pin on the map');
     // Nor is a guess that is not a place on Earth.
     seed(t, rounds, [{ lat: 123, lon: 0 }]);
     page = await ready(await t.open('games/' + SLUG + '/?day=' + DAY));

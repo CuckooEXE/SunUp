@@ -869,7 +869,8 @@ T.suite('minigrid', function () {
     var frame = page.win.frameElement, was = [frame.style.width, frame.style.height];
     try {
       [[320, 568], [375, 667], [420, 780]].forEach(function (size) {
-        t.viewport(size[0], size[1]);
+        // t.viewport sizes the stage, border included: add the border so the page gets exactly this size
+        t.viewport(size[0] + frame.offsetWidth - frame.clientWidth, size[1] + frame.offsetHeight - frame.clientHeight);
         var root = page.doc.documentElement, wide = root.clientWidth, at = size[0] + ' px wide: ';
         function inside(sel) {
           var r = page.$(sel).getBoundingClientRect();
@@ -887,7 +888,8 @@ T.suite('minigrid', function () {
             var r = key.getBoundingClientRect();
             t.ok(r.left >= 0 && r.right <= wide + 0.5 && r.width >= 20, at + 'key ' + key.textContent + ' is on screen and wide enough');
           });
-          t.ok(k.bottom <= size[1] + 0.5, at + 'clock, clue, grid and keyboard fit on one screen (keyboard ends at ' + Math.round(k.bottom) + ' of ' + size[1] + ' px)');
+          var tall = page.win.innerHeight;
+          t.ok(k.bottom + page.win.scrollY <= tall + 0.5, at + 'clock, clue, grid and keyboard fit on one screen (keyboard ends at ' + Math.round(k.bottom + page.win.scrollY) + ' of ' + tall + ' px)');
         }
         // Every clue fits the clue bar (long ones get smaller type).
         m.entries.forEach(function (e) {

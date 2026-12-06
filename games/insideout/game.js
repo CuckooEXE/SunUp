@@ -251,7 +251,8 @@
 
     /* ----- actions ----- */
     function select(id) {
-      if (finished) return;
+      // A solved clue stays on the line for a moment while it folds away; it can no longer be picked.
+      if (finished || (id != null && solved[id])) return;
       selected = (id == null || selected === id) ? null : id;
       paint();
       focusInput();
