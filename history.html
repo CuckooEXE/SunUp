@@ -85,7 +85,7 @@
       body: h('p', { text: 'Your result and progress in ' + g.name + ' for ' + Sunup.dateLabel(d) + ' will be deleted, and the puzzle will start again from scratch.' }),
       actions: [
         { label: 'Cancel' },
-        { label: 'Reset and replay', primary: true, onClick: function () { Sunup.reset(g.slug, d); location.href = gameUrl(g, d); } }
+        { label: 'Reset and replay', primary: true, onClick: function () { Sunup.reset(g.slug, d); location.href = Sunup.url(gameUrl(g, d)); } }
       ]
     });
   }

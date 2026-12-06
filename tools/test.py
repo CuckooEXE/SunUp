@@ -103,7 +103,7 @@ def open_browser(url, browser):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Run the Sunup browser tests.")
+    ap = argparse.ArgumentParser(description="Run the SunUp browser tests.")
     ap.add_argument("suites", nargs="*", help="suite names to run (default: all)")
     ap.add_argument("--grep", default="", help="only tests whose name contains this text")
     ap.add_argument("--port", type=int, default=8799)
@@ -130,7 +130,7 @@ def main():
     if args.size == "desktop":
         query["size"] = "desktop"
     url = "http://127.0.0.1:%d/tests/?%s" % (args.port, urllib.parse.urlencode(query))
-    print("Sunup tests: " + url)
+    print("SunUp tests: " + url)
     if args.browser == "none":
         print("Open that address in a browser; waiting up to %d s for it to report back." % args.timeout)
     sys.stdout.flush()
