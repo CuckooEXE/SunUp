@@ -1,0 +1,45 @@
+{"domain": "maths", "prompts": [
+{"id": "primes-under-50", "q": "Name a prime number below 50", "a": [
+ ["7", 5, "seven"], ["3", 8, "three"], ["2", 10, "two"], ["5", 12, "five"], ["13", 18, "thirteen"], ["11", 22, "eleven"],
+ ["17", 28, "seventeen"], ["23", 40, "twenty three"], ["19", 46, "nineteen"], ["37", 56, "thirty seven"], ["29", 62, "twenty nine"],
+ ["31", 68, "thirty one"], ["47", 76, "forty seven"], ["41", 84, "forty one"], ["43", 90, "forty three"]]},
+{"id": "polygons", "q": "Name a polygon with between three and twelve sides", "a": [
+ ["Triangle", 3, "trigon"], ["Hexagon", 8], ["Pentagon", 10], ["Octagon", 14], ["Quadrilateral", 22, "square", "rectangle", "tetragon", "quadrangle", "rhombus", "parallelogram", "trapezium", "trapezoid", "kite"],
+ ["Decagon", 46], ["Heptagon", 52, "septagon"], ["Nonagon", 64, "enneagon"], ["Dodecagon", 80], ["Hendecagon", 96, "undecagon"]]},
+{"id": "quadrilaterals", "q": "Name a special type of quadrilateral", "a": [
+ ["Square", 4], ["Rectangle", 8, "oblong"], ["Rhombus", 26, "diamond", "rhomb"], ["Parallelogram", 34, "rhomboid"],
+ ["Trapezium", 44, "trapezoid", "trapeze"], ["Kite", 68, "deltoid"], ["Isosceles trapezium", 92, "isosceles trapezoid"],
+ ["Cyclic quadrilateral", 97, "cyclic"]]},
+{"id": "trig-functions", "q": "Name one of the six trigonometric functions", "a": [
+ ["Sine", 5, "sin"], ["Cosine", 10, "cos"], ["Tangent", 20, "tan"], ["Secant", 62, "sec"], ["Cosecant", 76, "csc", "cosec"],
+ ["Cotangent", 85, "cot", "cotan", "ctg"]]},
+{"id": "fibonacci-under-100", "q": "Name a Fibonacci number below 100", "a": [
+ ["1", 5, "one"], ["3", 10, "three"], ["5", 12, "five"], ["2", 14, "two"], ["8", 16, "eight"], ["13", 22, "thirteen"],
+ ["21", 34, "twenty one"], ["0", 56, "zero", "nought"], ["34", 60, "thirty four"], ["55", 74, "fifty five"], ["89", 88, "eighty nine"]]},
+{"id": "illions", "q": "Name a number name ending in \"-illion\" (nothing bigger than 10³³)", "a": [
+ ["Million", 3], ["Billion", 6], ["Trillion", 12], ["Quadrillion", 34], ["Quintillion", 52], ["Sextillion", 66],
+ ["Septillion", 74], ["Octillion", 80], ["Decillion", 86], ["Nonillion", 94]]},
+{"id": "millennium-problems", "q": "Name one of the seven Millennium Prize Problems in mathematics", "a": [
+ ["Riemann hypothesis", 6, "riemann", "riemann zeta"], ["P versus NP", 10, "p vs np", "p np", "p equals np", "p v np", "pnp"],
+ ["Poincaré conjecture", 20, "poincare"], ["Navier–Stokes existence and smoothness", 40, "navier stokes", "navier stokes equations"],
+ ["Birch and Swinnerton-Dyer conjecture", 66, "birch swinnerton dyer", "bsd", "birch and swinnerton dyer", "bsd conjecture"],
+ ["Yang–Mills existence and mass gap", 74, "yang mills", "mass gap", "yang mills mass gap", "yang mills theory"],
+ ["Hodge conjecture", 88, "hodge"]]},
+{"id": "factors-of-60", "q": "Name a proper factor of 60 (a divisor smaller than the number itself)", "a": [
+ ["10", 6, "ten"], ["6", 8, "six"], ["2", 10, "two"], ["30", 14, "thirty"], ["5", 16, "five"], ["3", 20, "three"],
+ ["12", 26, "twelve"], ["20", 30, "twenty"], ["15", 36, "fifteen"], ["4", 44, "four"], ["1", 82, "one"]]},
+{"id": "angle-types", "q": "Name a type of angle, classified by its size", "a": [
+ ["Right angle", 5, "right"], ["Acute angle", 8, "acute"], ["Obtuse angle", 14, "obtuse"], ["Reflex angle", 46, "reflex"],
+ ["Straight angle", 64, "straight"], ["Full angle", 86, "full", "complete angle", "full rotation", "perigon", "full turn", "complete"],
+ ["Zero angle", 96, "zero"]]},
+{"id": "cubes-under-1000", "q": "Name a perfect cube below 1000", "a": [
+ ["8", 5, "eight"], ["27", 8, "twenty seven"], ["64", 16, "sixty four"], ["125", 24, "one hundred and twenty five", "one hundred twenty five"],
+ ["1", 40, "one"], ["216", 60], ["343", 74], ["512", 78], ["729", 86], ["0", 97, "zero"]]},
+{"id": "platonic-solids", "q": "Name a Platonic solid", "a": [
+ ["Cube", 4, "hexahedron", "regular hexahedron"], ["Tetrahedron", 16, "triangular pyramid", "regular tetrahedron"], ["Dodecahedron", 40, "regular dodecahedron"],
+ ["Icosahedron", 56, "regular icosahedron"], ["Octahedron", 85, "regular octahedron"]]},
+{"id": "squares-under-150", "q": "Name a square number below 150", "a": [
+ ["4", 5, "four"], ["9", 8, "nine"], ["16", 10, "sixteen"], ["25", 12, "twenty five"], ["100", 16, "one hundred", "hundred"],
+ ["36", 22, "thirty six"], ["49", 28, "forty nine"], ["64", 32, "sixty four"], ["144", 36], ["81", 44, "eighty one"],
+ ["1", 58, "one"], ["121", 84]]}
+]}

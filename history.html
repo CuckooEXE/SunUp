@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History · SunUp</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  main { max-width: 860px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 0 6px; }
+  .top h1 { font-size: 30px; font-weight: 900; }
+  .top a.back { text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+  .totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 22px; }
+  .total { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .total b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .total span { font-size: 13px; color: var(--ink-2); }
+  .day { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px; margin-bottom: 14px; }
+  .day.picked { border-color: var(--sun); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sun) 35%, transparent); }
+  .day h2 { font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .day h2 span { color: var(--ink-2); font-weight: 600; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .day h2 .day-tools { display: inline-flex; align-items: center; gap: 10px; }
+  .mini { font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-2); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+  .mini:hover { color: var(--ink); border-color: var(--ink-2); }
+  .chip { display: flex; align-items: stretch; border-radius: 10px; font-size: 14px; background: var(--surface-2); overflow: hidden; }
+  .chip a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 10px 14px; }
+  .chip a::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line); }   /* result dot */
+  .chip.won a::before { background: var(--good); border-color: var(--good); }
+  .chip.lost a::before { background: var(--bad); border-color: var(--bad); }
+  .chip.going a::before { background: var(--near); border-color: var(--near); }
+  .chip.open a { color: var(--ink-2); }
+  .chip a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .chip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip b { flex: none; font-weight: 800; white-space: nowrap; }
+  .chip.open b { font-weight: 600; }
+  .chip .replay { flex: none; width: 36px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink-2); font-size: 16px; line-height: 1; cursor: pointer; }
+  .chip .replay:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .pick { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; font-size: 14px; color: var(--ink-2); }
+  .pick input { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .empty { text-align: center; color: var(--ink-2); padding: 40px 0; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 22px 0 8px; }
+  .note { text-align: center; color: var(--ink-2); font-size: 13px; margin-bottom: 30px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="back" href="index.html"><span class="su-sun" aria-hidden="true"></span>SunUp</a>
+    <h1>Your history</h1>
+    <span></span>
+  </div>
+  <section class="totals" id="totals" aria-label="Totals per game"></section>
+  <form class="pick" id="pick">
+    <label for="pick-date">Play or replay any day:</label>
+    <input id="pick-date" type="date" required>
+    <button class="su-btn" type="submit">Show day</button>
+  </form>
+  <section id="days" aria-label="Results by day"></section>
+  <div class="tools">
+    <button class="su-btn" id="more" type="button" hidden>Show older days</button>
+    <button class="su-btn" id="export" type="button">Export backup</button>
+    <button class="su-btn" id="import" type="button">Import backup</button>
+    <input id="file" type="file" accept="application/json,.json" hidden>
+  </div>
+  <p class="note">Results are kept in this browser on this device. Export a backup to keep a copy or move them to another browser.
+    <b>↺</b> wipes one game's result for that day and starts it again; <b>Reset day</b> wipes all of that day's games.</p>
+</main>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  var h = Sunup.h, today = Sunup.realDay(), PAGE = 30, shown = PAGE;
+  var totals = document.getElementById('totals'), days = document.getElementById('days'), more = document.getElementById('more');
+  var extra = {};          // days asked for with the date picker, shown even with nothing played
+  var going = {};          // slug -> { day: true } for days with saved progress but no result
+
+  function gameUrl(g, d) { return 'games/' + g.slug + '/' + (d === today ? '' : '?day=' + d); }
+
+  // Wipe one game's day and open it fresh.
+  function askReplay(g, d) {
+    Sunup.modal({
+      title: 'Replay ' + g.name + '?',
+      body: h('p', { text: 'Your result and progress in ' + g.name + ' for ' + Sunup.dateLabel(d) + ' will be deleted, and the puzzle will start again from scratch.' }),
+      actions: [
+        { label: 'Cancel' },
+        { label: 'Reset and replay', primary: true, onClick: function () { Sunup.reset(g.slug, d); location.href = gameUrl(g, d); } }
+      ]
+    });
+  }
+  // Wipe every game's result and progress for one day.
+  function askResetDay(d) {
+    Sunup.modal({
+      title: 'Reset ' + Sunup.dateLabel(d) + '?',
+      body: h('p', { text: 'Results and progress for every game on this day will be deleted. You can then play them all again.' }),
+      actions: [
+        { label: 'Cancel' },
+        { label: 'Reset day', primary: true, onClick: function () {
+          var n = 0;
+          Sunup.GAMES.forEach(function (g) { if (Sunup.reset(g.slug, d)) n++; });
+          extra[d] = true;      // keep the day on screen so it can be replayed
+          Sunup.toast(n ? 'Reset ' + n + (n === 1 ? ' game' : ' games') : 'Nothing to reset');
+          render();
+        } }
+      ]
+    });
+  }
+
+  function render() {
+    var byGame = {}, any = false;
+    Sunup.GAMES.forEach(function (g) {
+      var map = {};
+      Sunup.history(g.slug).forEach(function (r) { map[r.day] = r; any = true; });
+      byGame[g.slug] = map;
+      going[g.slug] = {};
+      Sunup.inProgress(g.slug).forEach(function (d) { going[g.slug][d] = true; });
+    });
+
+    totals.innerHTML = '';
+    Sunup.GAMES.forEach(function (g) {
+      var list = Object.keys(byGame[g.slug]).map(function (d) { return byGame[g.slug][d]; });
+      var won = list.filter(function (r) { return r.won; }).length, st = Sunup.stats(g.slug);
+      var card = h('div', { class: 'total' }, h('b', { text: g.name }),
+        h('span', { text: list.length ? won + ' of ' + list.length + ' won · streak ' + st.streak + ' (best ' + st.best + ')' : 'Not played yet' }));
+      totals.appendChild(card);
+    });
+
+    days.innerHTML = '';
+    var set = {}; set[today] = true;
+    Object.keys(extra).forEach(function (d) { set[d] = true; any = true; });
+    Sunup.GAMES.forEach(function (g) { Object.keys(going[g.slug]).forEach(function (d) { set[d] = true; any = true; }); });
+    if (!any) { days.appendChild(h('p', { class: 'empty', text: 'Nothing here yet. Finish a puzzle and it will show up.' })); more.hidden = true; return; }
+    // Only days with a result or saved progress (plus today and any day picked above), newest first.
+    Sunup.GAMES.forEach(function (g) { Object.keys(byGame[g.slug]).forEach(function (d) { set[d] = true; }); });
+    var list = Object.keys(set).map(Number).sort(function (a, b) { return b - a; });
+    list.slice(0, shown).forEach(function (d) {
+      var chips = h('div', { class: 'chips' }), played = 0, stored = 0;
+      Sunup.GAMES.forEach(function (g) {
+        var r = byGame[g.slug][d], part = !r && going[g.slug][d];
+        if (r) played++;
+        if (r || part) stored++;
+        chips.appendChild(h('div', { class: 'chip ' + (r ? (r.won ? 'won' : 'lost') : part ? 'going' : 'open'), 'data-game': g.slug },
+          h('a', { href: gameUrl(g, d), title: r ? 'View this puzzle' : part ? 'Carry on with this puzzle' : 'Play this puzzle' },
+            h('span', { text: g.name }), h('b', { text: r ? (r.summary || (r.won ? 'Solved' : 'Played')) : part ? 'In progress' : '—' })),
+          (r || part) ? h('button', { class: 'replay', type: 'button', text: '↺', title: 'Reset and replay',
+            'aria-label': 'Reset and replay ' + g.name + ' for ' + Sunup.dateLabel(d), onclick: function () { askReplay(g, d); } }) : null));
+      });
+      days.appendChild(h('div', { class: 'day', 'data-day': String(d) },
+        h('h2', null, (d === today ? 'Today · ' : '') + Sunup.dateLabel(d),
+          h('span', { class: 'day-tools' }, '#' + (d + 1) + ' · ' + played + ' of ' + Sunup.GAMES.length + ' played',
+            stored ? h('button', { class: 'mini reset-day', type: 'button', text: 'Reset day', onclick: function () { askResetDay(d); } }) : null)),
+        chips));
+    });
+    more.hidden = list.length <= shown;
+  }
+
+  more.addEventListener('click', function () { shown += PAGE; render(); });
+
+  // Any day since the first puzzle can be put on the list, played or not.
+  var pickDate = document.getElementById('pick-date');
+  function isoOf(d) { return new Date(Sunup.EPOCH + d * Sunup.DAY_MS).toISOString().slice(0, 10); }
+  pickDate.min = isoOf(0);
+  pickDate.max = pickDate.value = isoOf(today);
+  document.getElementById('pick').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(pickDate.value);
+    if (!p) return;
+    // The puzzle day that starts at midnight Eastern on that calendar date.
+    var d = Math.round((Date.UTC(+p[1], +p[2] - 1, +p[3], 5) - Sunup.EPOCH) / Sunup.DAY_MS);
+    if (d < 0 || d > today) { Sunup.toast('Pick a day between ' + Sunup.dateLabel(0) + ' and today'); return; }
+    extra[d] = true;
+    shown = Math.max(shown, 100000);     // make sure the picked day is not hidden behind "Show older days"
+    render();
+    var row = days.querySelector('[data-day="' + d + '"]');
+    if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('picked'); }
+  });
+  document.getElementById('export').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(Sunup.exportData(), null, 1)], { type: 'application/json' });
+    var a = h('a', { href: URL.createObjectURL(blob), download: 'sunup-backup-' + new Date().toISOString().slice(0, 10) + '.json' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  var file = document.getElementById('file');
+  document.getElementById('import').addEventListener('click', function () { file.click(); });
+  file.addEventListener('change', function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var n = Sunup.importData(JSON.parse(String(reader.result)), false);
+        Sunup.toast(n ? 'Imported ' + n + ' entries' : 'Nothing new in that backup');
+        render();
+      } catch (e) { Sunup.toast('That file is not a SunUp backup', 2600); }
+      file.value = '';
+    };
+    reader.readAsText(f);
+  });
+  Sunup.keepStorage();
+  render();
+})();
+</script>
+</body>
+</html>

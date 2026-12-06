@@ -1,0 +1,54 @@
+{"domain": "geography", "prompts": [
+{"id": "south-america", "q": "Name a sovereign country in South America", "a": [
+ ["Brazil", 4, "brasil"], ["Argentina", 8], ["Peru", 18], ["Chile", 20], ["Colombia", 24], ["Venezuela", 36],
+ ["Ecuador", 48], ["Bolivia", 55], ["Uruguay", 62], ["Paraguay", 70], ["Guyana", 88], ["Suriname", 95, "surinam"]]},
+{"id": "m-states", "q": "Name a U.S. state that begins with M", "a": [
+ ["Michigan", 10], ["Maine", 16], ["Massachusetts", 20], ["Montana", 28], ["Mississippi", 34], ["Minnesota", 44],
+ ["Maryland", 58], ["Missouri", 85]]},
+{"id": "borders-germany", "q": "Name a country that shares a land border with Germany", "a": [
+ ["France", 5], ["Poland", 14], ["Austria", 22], ["Switzerland", 28], ["Netherlands", 38, "holland"], ["Belgium", 46],
+ ["Denmark", 58], ["Czechia", 66, "czech republic"], ["Luxembourg", 88, "luxemburg"]]},
+{"id": "borders-china", "q": "Name a country that shares a land border with China", "a": [
+ ["Russia", 6, "russian federation"], ["India", 8], ["Mongolia", 16], ["North Korea", 24, "dprk", "korea"], ["Vietnam", 30, "viet nam"],
+ ["Nepal", 36], ["Pakistan", 46], ["Kazakhstan", 52], ["Myanmar", 60, "burma"], ["Laos", 68], ["Afghanistan", 76],
+ ["Bhutan", 80], ["Kyrgyzstan", 92, "kirghizia", "kyrgyz republic"], ["Tajikistan", 96]]},
+{"id": "canada-provinces", "q": "Name a province or territory of Canada", "a": [
+ ["Ontario", 5], ["Quebec", 8], ["British Columbia", 12, "bc"], ["Alberta", 18], ["Nova Scotia", 34], ["Manitoba", 40],
+ ["Saskatchewan", 46], ["Yukon", 56, "yukon territory"], ["Newfoundland and Labrador", 62, "newfoundland", "labrador"],
+ ["New Brunswick", 70], ["Prince Edward Island", 76, "pei"], ["Nunavut", 82], ["Northwest Territories", 90, "nwt", "north west territories"]]},
+{"id": "australia-states", "q": "Name a state or mainland territory of Australia", "a": [
+ ["New South Wales", 8, "nsw"], ["Queensland", 12, "qld"], ["Victoria", 14, "vic"], ["Tasmania", 26, "tas"],
+ ["Western Australia", 34, "wa"], ["Northern Territory", 55, "nt"], ["South Australia", 66, "sa"],
+ ["Australian Capital Territory", 90, "act", "canberra"], ["Jervis Bay Territory", 99, "jervis bay"]]},
+{"id": "landlocked-africa", "q": "Name a landlocked country in Africa", "x": ["Gambia", "The Gambia"], "a": [
+ ["Ethiopia", 12], ["Uganda", 16], ["Zimbabwe", 20], ["Chad", 24, "tchad"], ["Mali", 28], ["Botswana", 34], ["Zambia", 38],
+ ["Rwanda", 44], ["Niger", 50], ["South Sudan", 58], ["Malawi", 64], ["Lesotho", 70], ["Burkina Faso", 78, "burkina"],
+ ["Central African Republic", 84, "car"], ["Burundi", 88], ["Eswatini", 94, "swaziland"]]},
+{"id": "i-countries", "q": "Name a sovereign country whose English name begins with I", "a": [
+ ["Italy", 5], ["India", 7], ["Ireland", 14, "republic of ireland", "eire"], ["Iceland", 24], ["Israel", 30], ["Iran", 36],
+ ["Iraq", 44], ["Indonesia", 52], ["Ivory Coast", 95, "cote divoire", "cote d ivoire"]]},
+{"id": "caribbean-islands", "q": "Name a sovereign island country in the Caribbean", "a": [
+ ["Jamaica", 5], ["Cuba", 8], ["Bahamas", 16], ["Haiti", 22], ["Barbados", 26], ["Dominican Republic", 32],
+ ["Trinidad and Tobago", 40, "trinidad", "tobago"], ["Saint Lucia", 58, "st lucia"], ["Grenada", 64],
+ ["Antigua and Barbuda", 72, "antigua", "barbuda"], ["Dominica", 80], ["Saint Kitts and Nevis", 88, "st kitts and nevis", "st kitts", "saint kitts", "nevis"],
+ ["Saint Vincent and the Grenadines", 94, "st vincent and the grenadines", "st vincent", "saint vincent", "grenadines"]]},
+{"id": "largest-countries", "q": "Name one of the ten largest countries by area", "a": [
+ ["Russia", 4, "russian federation"], ["China", 8], ["Canada", 12], ["United States", 14, "usa", "us", "united states of america", "america"],
+ ["Brazil", 24, "brasil"], ["Australia", 30], ["India", 36], ["Argentina", 66], ["Kazakhstan", 84], ["Algeria", 94]]},
+{"id": "borders-france", "q": "Name a country that borders mainland (European) France", "a": [
+ ["Spain", 5], ["Germany", 8], ["Italy", 14], ["Belgium", 26], ["Switzerland", 30], ["Luxembourg", 62, "luxemburg"],
+ ["Andorra", 78], ["Monaco", 86]]},
+{"id": "danube", "q": "Name a country the River Danube flows through or along", "a": [
+ ["Hungary", 8], ["Austria", 10], ["Germany", 14], ["Romania", 28], ["Serbia", 42], ["Bulgaria", 50], ["Slovakia", 58],
+ ["Croatia", 74], ["Ukraine", 86], ["Moldova", 97]]},
+{"id": "atlantic-states", "q": "Name a U.S. state with a coastline on the Atlantic Ocean", "a": [
+ ["Florida", 4], ["New York", 8], ["Maine", 14], ["Massachusetts", 18], ["New Jersey", 22], ["North Carolina", 30],
+ ["South Carolina", 34], ["Virginia", 40], ["Georgia", 46], ["Maryland", 56], ["Connecticut", 64], ["Rhode Island", 70],
+ ["Delaware", 78], ["New Hampshire", 92]]},
+{"id": "eight-thousanders", "q": "Name one of the fourteen mountains higher than 8,000 metres", "a": [
+ ["Everest", 3, "mount everest", "mt everest", "chomolungma", "sagarmatha"], ["K2", 10, "godwin austen", "chogori"],
+ ["Annapurna", 28, "annapurna i"], ["Kangchenjunga", 36, "kanchenjunga"], ["Lhotse", 48], ["Nanga Parbat", 54],
+ ["Makalu", 62], ["Cho Oyu", 68], ["Manaslu", 76], ["Dhaulagiri", 80, "dhaulagiri i"], ["Broad Peak", 86],
+ ["Gasherbrum I", 90, "hidden peak", "gasherbrum", "gasherbrum 1"], ["Shishapangma", 94, "shisha pangma", "gosainthan"],
+ ["Gasherbrum II", 97, "gasherbrum 2"]]}
+]}

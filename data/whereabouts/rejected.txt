@@ -1,0 +1,139 @@
+# Whereabouts — photos (and whole targets) turned down on manual review.
+# One entry per line: an exact "File:…" title from Wikimedia Commons skips that photo so that
+# fetch_photos.py moves on to the next candidate; a bare target key drops that place altogether.
+# Typical reasons: interior or close-up, people in the foreground, vehicles, signs that give the
+# answer away, poor quality, or the picture does not show the place named in targets.txt.
+File:Edinburgh from Salisbury Crags panosphere 20211019.jpg
+File:Sagrada Familia, Barcelona (P1170692).jpg
+File:Highspeed 6 - Hellenic Seaways - Santorini - Greece - 02.jpg
+File:2011 Berat, Cerkiew św. Teodora.JPG
+File:Gallery Belgrade.jpg
+File:Kopenhagen (DK), Nyhavn -- 2017 -- 1711.jpg
+File:Trakai Castle tourists.jpg
+File:Vágar aerial view 1.jpg
+File:广西壮族自治区桂林市漓江景色 - panoramio (163).jpg
+File:Стаклењак, Ботаничка башта Јевремовац (greenhouse Jevremovac Botanical Garden, Belgrade, Serbia).jpg
+File:Bai Chay beach, Ha Long, Vietnam, 20240129 0915 3958.jpg
+File:Bank Negara Malaysia Penang (I).jpg
+File:Used 135 film cartridges.jpg
+File:Астана, пересечение Айтматова и Мухаметханова сверху (2).jpg
+File:Flooding, Astana (P1190779).jpg
+File:Arabesques and calligraphy on the Dome, Taza Pir Mosque, Baku, Azerbaijan.jpg
+File:Israel-2013-Jaffa 04.jpg
+File:Burj Khalifa Night View 04.jpg
+File:Inhabitants of the blue city 3.jpg
+File:Lámparas, Djemaa el Fna -- 2014 -- Marrakech, Marruecos.jpg
+File:PSX 20200209 101251 01.jpg
+File:View on airport road - Lagos, Nigeria 2024-08-21.jpg
+File:Kano Tchapi au Rwanda 18.jpg
+File:Garcinia livingstonei 383199906.jpg
+File:Cape Town (ZA), Sea Point, Nachtansicht -- 2024 -- 1867-70 - 2.jpg
+File:Baobab Avenue Morondava Madagascar - panoramio (1).jpg
+File:View towards the northern pyramids (34126189201).jpg
+File:Lacs de Yamoussoukro 01.jpg
+windhoek
+File:Skulls Teotihuacan2020.jpg
+File:Clay-coloured thrush (Turdus grayi megas) Palopo.jpg
+File:CupulaIglesiaSanFrancisco.JPG
+File:Stolid flycatcher (Myiarchus stolidus stolidus).jpg
+File:Nicaragua 2017-03-15 (33311197443).jpg
+File:Altamira oriole (Icterus gularis gigas) Copan.jpg
+File:Bahamas Cruise - ships exterior - June 2018 (3174).jpg
+File:Stadt München moored in Bridgetown.JPG
+File:MonasterioDeSantaCatalinaBell.jpg
+File:ArcoMonticulo2.JPG
+File:Sula nebouxii -Santa Cruz, Galapagos Islands, Ecuador-8 (1).jpg
+File:Hummingbird in Cotopaxi National Park.jpg
+File:Colonia (4457698463).jpg
+File:Master & Wiesje, Meerzorg, 2.jpg
+File:HMS Justice W140 (St. Christopher).jpg
+File:U S Coast Guard conducts subject matter exchange with Customs Services partners in Port Moresby, Papua New Guinea (7983546).jpg
+File:Typical Newari house around Bodhaunath Stupa.jpg
+File:Abu Dhabi - View of Sheikh Zayed Mosque at night - نظرا لمسجد الشيخ زايد في الليل - panoramio (3).jpg
+File:Rotunda Damous El Karita - view from the eastern stairs.jpg
+File:Geladas near Chennek.jpg
+File:Euphrasie Kouassi Yao 18.jpg
+File:International S-Series (Jamaica).jpg
+File:Alegoría al Invierno 2.jpg
+File:Swallow-tailed gull, South Plaza Island.jpg
+File:André Kamperveenstadion, 3.jpg
+File:2019-03-01 MS BREMEN - IMO 8907424.jpg
+jamaica
+galapagos
+krakow
+arequipa
+# --- Held back only to keep resources/whereabouts/photos near 30 MB. These picks were reviewed
+# --- and are fine; delete a key below and run `download` + `commit` to bring that place back.
+colmar
+causeway
+edinburgh
+manarola
+barcelona
+hamburg
+porto
+santorini
+plitvice
+krumlov
+petersburg
+geiranger
+skogafoss
+lucerne
+belgrade
+luxembourg
+bled
+moher
+trakai
+shanghai
+yangshuo
+miyajima
+shirakawa
+busan
+jaipur
+jaisalmer
+kathmandu
+galle
+phiphi
+hoian
+georgetown
+bali
+abudhabi
+wadirum
+persepolis
+yazd
+khiva
+tbilisi
+pamukkale
+baikal
+luxor
+marrakech
+merzouga
+sidibou
+constantine
+simien
+addis
+blyde
+tana
+cdmx
+teotihuacan
+atitlan
+trinidadcuba
+peggys
+fitzroy
+laboca
+atacama
+guatape
+colonia
+queenstown
+guam
+jaffa
+byblos
+astana
+bishkek
+abidjan
+mauritius
+leptis
+belize
+nassau
+asuncion
+rila
+ohrid

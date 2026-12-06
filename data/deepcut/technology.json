@@ -1,0 +1,41 @@
+{"domain": "technology", "prompts": [
+{"id": "simple-machines", "q": "Name one of the six classical simple machines", "a": [
+ ["Lever", 5, "levers"], ["Pulley", 10, "pulleys"], ["Wheel and axle", 22, "wheel", "axle", "wheel & axle"],
+ ["Inclined plane", 40, "ramp", "slope"], ["Screw", 62, "screws"], ["Wedge", 85, "wedges"]]},
+{"id": "logic-gates", "q": "Name a basic logic gate", "a": [
+ ["AND", 5, "and gate"], ["OR", 8, "or gate"], ["NOT", 16, "not gate", "inverter"], ["XOR", 34, "xor gate", "exclusive or", "eor"],
+ ["NAND", 44, "nand gate"], ["NOR", 62, "nor gate"], ["XNOR", 86, "xnor gate", "exclusive nor", "nxor"], ["Buffer", 96, "buffer gate"]]},
+{"id": "osi-layers", "q": "Name one of the seven layers of the OSI networking model", "a": [
+ ["Physical", 8, "physical layer"], ["Application", 12, "application layer"], ["Network", 22, "network layer"],
+ ["Transport", 32, "transport layer"], ["Data link", 50, "data link layer", "datalink", "link"], ["Session", 68, "session layer"],
+ ["Presentation", 85, "presentation layer"]]},
+{"id": "java-primitives", "q": "Name one of the eight primitive data types of the Java language", "a": [
+ ["int", 4, "integer"], ["boolean", 12, "bool"], ["double", 18], ["char", 24, "character"], ["float", 30], ["long", 46],
+ ["byte", 62], ["short", 86]]},
+{"id": "html-colours", "q": "Name one of the sixteen original named colours of HTML", "a": [
+ ["Red", 4], ["Blue", 6], ["Green", 10], ["Black", 14], ["White", 16], ["Yellow", 20], ["Purple", 30], ["Gray", 40, "grey"],
+ ["Silver", 52], ["Navy", 58, "navy blue"], ["Aqua", 64, "cyan"], ["Teal", 70], ["Lime", 76, "lime green"], ["Maroon", 82],
+ ["Fuchsia", 88, "magenta", "fuschia"], ["Olive", 94]]},
+{"id": "resistor-colours", "q": "Name a colour used for the digit bands of the resistor colour code", "a": [
+ ["Red", 6], ["Black", 10], ["Brown", 16], ["Yellow", 26], ["Green", 30], ["Blue", 34], ["Orange", 42],
+ ["White", 60], ["Violet", 72, "purple"], ["Grey", 88, "gray"]]},
+{"id": "woodworking-joints", "q": "Name a traditional woodworking joint", "a": [
+ ["Dovetail", 5, "dovetail joint", "dovetails"], ["Mortise and tenon", 10, "mortice and tenon", "mortise", "tenon", "mortise & tenon"],
+ ["Butt joint", 24, "butt"], ["Mitre joint", 30, "mitre", "miter", "miter joint"], ["Tongue and groove", 38, "tongue & groove"],
+ ["Dowel joint", 46, "dowel", "dowelled joint", "doweled joint"], ["Lap joint", 54, "lap", "half lap", "halving joint", "half lap joint"],
+ ["Finger joint", 62, "box joint", "comb joint", "finger"], ["Biscuit joint", 68, "biscuit"], ["Rabbet", 74, "rebate", "rabbet joint", "rebate joint"],
+ ["Dado", 80, "housing joint", "dado joint", "housing"], ["Bridle joint", 88, "bridle"], ["Pocket-hole joint", 92, "pocket hole", "pocket screw"],
+ ["Scarf joint", 96, "scarf"], ["Spline joint", 98, "spline"]]},
+{"id": "paper-sizes", "q": "Name one of the eleven ISO A-series paper sizes", "a": [
+ ["A4", 3], ["A3", 12], ["A5", 20], ["A2", 40], ["A1", 50], ["A6", 54], ["A0", 62], ["A7", 82], ["A8", 90], ["A10", 95], ["A9", 97]]},
+{"id": "bridge-types", "q": "Name a basic structural type of bridge", "a": [
+ ["Suspension", 4, "suspension bridge"], ["Arch", 12, "arch bridge"], ["Beam", 26, "beam bridge", "girder", "girder bridge"],
+ ["Cable-stayed", 44, "cable stayed bridge", "cable stay"], ["Truss", 52, "truss bridge"], ["Cantilever", 62, "cantilever bridge"],
+ ["Drawbridge", 70, "bascule", "bascule bridge", "draw bridge", "lift bridge", "swing bridge", "movable bridge"],
+ ["Pontoon", 84, "pontoon bridge", "floating bridge"], ["Tied-arch", 92, "bowstring", "tied arch bridge", "bowstring arch"]]},
+{"id": "data-units", "q": "Name a unit of digital information", "a": [
+ ["Byte", 4, "bytes"], ["Gigabyte", 8, "gb", "gig", "gigabytes"], ["Megabyte", 12, "mb", "meg", "megabytes"], ["Bit", 16, "bits"],
+ ["Terabyte", 22, "tb", "terabytes"], ["Kilobyte", 28, "kb", "kilobytes"], ["Petabyte", 56, "pb", "petabytes"],
+ ["Nibble", 72, "nybble"], ["Exabyte", 76, "eb", "exabytes"], ["Zettabyte", 86, "zb", "zettabytes"],
+ ["Kibibyte", 88, "kib"], ["Mebibyte", 90, "mib"], ["Gibibyte", 92, "gib"], ["Yottabyte", 94, "yb", "yottabytes"], ["Tebibyte", 97, "tib"]]}
+]}

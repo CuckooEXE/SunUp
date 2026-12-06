@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SunUp tests</title>
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+  :root { color-scheme: light dark; --bg: #f7f4ec; --ink: #1d2433; --ink-2: #5b6474; --line: #ddd6c6; --good: #2e8b57; --bad: #c0392b; --surface: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14171f; --ink: #eef0f4; --ink-2: #9aa3b2; --line: #2c3240; --surface: #1c2029; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { display: flex; gap: 20px; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
+  .left { flex: 1 1 380px; min-width: 300px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .summary { font-weight: 700; margin: 8px 0 12px; }
+  .summary.good { color: var(--good); }
+  .summary.bad { color: var(--bad); }
+  button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  p { margin: 6px 0; color: var(--ink-2); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  ol { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 170px); overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  li { display: grid; grid-template-columns: 18px 96px 1fr auto; gap: 6px; padding: 5px 10px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  li:last-child { border-bottom: 0; }
+  li .mark::before { content: "·"; color: var(--ink-2); }
+  li.running .mark::before { content: "▸"; }
+  li.pass .mark::before { content: "✓"; color: var(--good); font-weight: 800; }
+  li.fail .mark::before { content: "✗"; color: var(--bad); font-weight: 800; }
+  li.fail .name { color: var(--bad); font-weight: 700; }
+  li .suite { color: var(--ink-2); font-size: 12px; }
+  li .ms { color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  li pre { grid-column: 2 / -1; margin: 2px 0 4px; white-space: pre-wrap; font: 12px/1.35 ui-monospace, Menlo, monospace; color: var(--ink-2); }
+  li.fail pre { color: var(--bad); }
+  #stage { flex: none; width: 420px; height: 780px; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; position: sticky; top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <h1>SunUp tests</h1>
+    <p>Each test plays a real page of the site in the frame on the right. Add <code>?only=fiver,site</code> or <code>?grep=share</code> to run a subset.
+      Saved SunUp data in this browser is backed up first and restored afterwards.</p>
+    <button id="run" type="button">Run tests</button>
+    <div class="summary" id="summary"></div>
+    <ol id="list"></ol>
+  </div>
+  <iframe id="stage" title="Page under test"></iframe>
+</div>
+<script src="../assets/site.js"></script>
+<script src="harness.js"></script>
+<script src="site.test.js"></script>
+<script src="fiver.test.js"></script>
+<script src="minigrid.test.js"></script>
+<script src="fourfold.test.js"></script>
+<script src="insideout.test.js"></script>
+<script src="outline.test.js"></script>
+<script src="cargo.test.js"></script>
+<script src="whereabouts.test.js"></script>
+<script src="deepcut.test.js"></script>
+<script src="toscale.test.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+/* Fourfold — sixteen words, four hidden groups.
+ * Level colours: 0 = --good, 1 = --near, 2 = a rose of our own, 3 = --accent.
+ * Dialog content (help, end card) lives outside #game and is wrapped in .ff-scope.
+ * Bars are tints mixed into --surface so the text stays --ink in both themes.
+ */
+#game, .ff-scope {
+  --ff-l0: var(--good);
+  --ff-l1: var(--near);
+  --ff-l2: #d6578c;
+  --ff-l3: var(--accent);
+}
+#game {
+  --ff-gap: 8px;
+  --ff-tile-h: clamp(58px, 17vw, 78px);
+  max-width: 560px;
+}
+@media (prefers-color-scheme: dark) {
+  #game, .ff-scope { --ff-l2: #e06a9b; }
+}
+
+.ff-lead { margin: 2px 0 12px; text-align: center; color: var(--ink-2); font-size: 15px; }
+
+.ff-board { display: flex; flex-direction: column; gap: var(--ff-gap); }
+.ff-solved { display: flex; flex-direction: column; gap: var(--ff-gap); margin: 0; padding: 0; list-style: none; }
+.ff-solved:empty { display: none; }
+.ff-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ff-gap); }
+.ff-grid:empty { display: none; }
+
+/* ----- tiles ----- */
+.ff-tile {
+  appearance: none; -webkit-appearance: none; margin: 0; padding: 2px 4px; min-width: 0; overflow: hidden;
+  height: var(--ff-tile-h); border-radius: 10px; cursor: pointer;
+  border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink);
+  display: grid; place-items: center; text-align: center;
+  font-weight: 800; font-size: 15px; line-height: 1.1; letter-spacing: .01em; text-transform: uppercase;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  transition: background-color .12s, border-color .12s, color .12s, transform .12s;
+}
+@media (hover: hover) { .ff-tile:hover { border-color: var(--ink-2); } }
+.ff-tile:active { transform: scale(.96); }
+.ff-tile[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-color); }
+.ff-tile:disabled { cursor: default; }
+.ff-tile.ff-moving { transition: transform .38s cubic-bezier(.2, .8, .2, 1); z-index: 2; }
+.ff-tile.ff-hop { animation: ff-hop .34s ease; }
+.ff-tile.ff-shake { animation: ff-shake .42s ease; }
+.ff-label { display: block; max-width: 100%; }
+.ff-measure {
+  position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: nowrap; pointer-events: none;
+  font-weight: 800; font-size: 15px; letter-spacing: .01em; text-transform: uppercase;
+}
+
+@keyframes ff-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-9px); } }
+@keyframes ff-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); } 80% { transform: translateX(4px); }
+}
+
+/* ----- solved bars ----- */
+.ff-bar {
+  --lvl: var(--ff-l0);
+  min-height: var(--ff-tile-h); border-radius: 10px; padding: 8px 12px 8px 18px; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 2px;
+  background: color-mix(in srgb, var(--lvl) 30%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--lvl) 65%, var(--surface));
+  color: var(--ink);
+}
+.ff-bar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--lvl); }
+.ff-bar[data-level="1"] { --lvl: var(--ff-l1); }
+.ff-bar[data-level="2"] { --lvl: var(--ff-l2); }
+.ff-bar[data-level="3"] { --lvl: var(--ff-l3); }
+.ff-bar-title { font-weight: 800; font-size: 15px; line-height: 1.2; }
+.ff-bar-words { font-size: 14px; line-height: 1.25; text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
+.ff-bar-tag { font-size: 11px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.ff-bar.ff-pop { animation: ff-pop .36s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes ff-pop { 0% { transform: scale(.9); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ----- status + controls ----- */
+.ff-status { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 12px; color: var(--ink-2); font-size: 15px; min-height: 24px; }
+.ff-pips { display: inline-flex; gap: 7px; }
+.ff-pip { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--accent); transition: background-color .25s, border-color .25s, transform .25s; }
+.ff-pip.ff-used { background: transparent; border-color: var(--line); transform: scale(.8); }
+.ff-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.ff-controls .su-btn { padding-left: 14px; padding-right: 14px; }
+
+.ff-result { margin-top: 4px; text-align: center; }
+.ff-result b { display: block; font-size: 19px; margin-bottom: 2px; }
+.ff-result p { margin: 0 0 12px; color: var(--ink-2); }
+
+/* ----- help + end card ----- */
+.ff-key { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.ff-key li { display: flex; align-items: center; gap: 10px; }
+.ff-swatch { --lvl: var(--ff-l0); flex: none; width: 18px; height: 18px; border-radius: 5px; background: var(--lvl); }
+.ff-swatch[data-level="1"] { --lvl: var(--ff-l1); }
+.ff-swatch[data-level="2"] { --lvl: var(--ff-l2); }
+.ff-swatch[data-level="3"] { --lvl: var(--ff-l3); }
+.ff-trail { display: inline-grid; gap: 4px; margin: 10px 0 2px; }
+.ff-trail-row { display: flex; gap: 4px; }
+.ff-trail-row .ff-swatch { width: 22px; height: 22px; }
+
+@media (max-width: 400px) {
+  #game { --ff-gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .ff-tile { font-size: 13px; padding: 2px 3px; border-radius: 9px; }
+  .ff-measure { font-size: 13px; }
+  .ff-bar-title { font-size: 14px; }
+  .ff-bar-words { font-size: 13px; }
+  .ff-controls .su-btn { padding-left: 12px; padding-right: 12px; font-size: 15px; }
+}

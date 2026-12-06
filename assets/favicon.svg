@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<style>.h{stroke:#1d2433}@media (prefers-color-scheme:dark){.h{stroke:#eef1f6}}</style>
+<clipPath id="sky"><rect width="64" height="47.5"/></clipPath>
+<g clip-path="url(#sky)" fill="#f2a90f">
+<circle cx="32.0" cy="43.0" r="27.0" opacity="0.14"/>
+<circle cx="32.0" cy="43.0" r="21.5" opacity="0.3"/>
+<circle cx="32.0" cy="43.0" r="16.0"/>
+</g>
+<path class="h" d="M5.0 47.5H59.0" fill="none" stroke-width="3.0" stroke-linecap="round"/>
+</svg>

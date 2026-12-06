@@ -1,0 +1,50 @@
+{"domain": "food", "prompts": [
+{"id": "brassicas", "q": "Name a vegetable bred from the wild plant Brassica oleracea", "a": [
+ ["Cabbage", 5, "cabbages", "white cabbage", "red cabbage"], ["Broccoli", 8], ["Cauliflower", 14], ["Kale", 22, "curly kale"],
+ ["Brussels sprouts", 30, "brussel sprouts", "brussels sprout", "brussel sprout", "sprouts"], ["Kohlrabi", 72],
+ ["Collard greens", 76, "collards", "collard"], ["Savoy cabbage", 84, "savoy"], ["Romanesco", 90, "romanesco broccoli", "romanesco cauliflower"],
+ ["Gai lan", 97, "kai lan", "chinese broccoli", "chinese kale"]]},
+{"id": "eu-allergens", "q": "Name one of the 14 allergens that EU and UK food labels must declare", "a": [
+ ["Peanuts", 5, "peanut", "groundnuts"], ["Milk", 10, "dairy", "lactose"], ["Tree nuts", 12, "nuts", "nut"],
+ ["Cereals containing gluten", 14, "gluten", "wheat", "cereals"], ["Eggs", 22, "egg"], ["Fish", 34],
+ ["Crustaceans", 40, "shellfish", "crustacean", "prawns", "shrimp", "crab"], ["Soybeans", 44, "soy", "soya", "soybean", "soya beans"],
+ ["Sesame", 52, "sesame seeds", "sesame seed"], ["Mustard", 70], ["Celery", 76, "celeriac"],
+ ["Molluscs", 82, "mollusc", "mollusks", "mollusk"], ["Sulphites", 88, "sulfites", "sulphur dioxide", "sulfur dioxide", "sulphite", "sulfite"],
+ ["Lupin", 98, "lupine", "lupins"]]},
+{"id": "alliums", "q": "Name an edible member of the genus Allium", "a": [
+ ["Onion", 4, "onions", "red onion", "white onion", "yellow onion"], ["Garlic", 8], ["Leek", 18, "leeks"],
+ ["Shallot", 30, "shallots"], ["Chives", 36, "chive"], ["Spring onion", 44, "scallion", "scallions", "spring onions", "green onion", "green onions"],
+ ["Wild garlic", 78, "ramsons", "ramps", "ramp", "wild leek", "bear garlic"], ["Garlic chives", 90, "chinese chives"],
+ ["Elephant garlic", 94], ["Welsh onion", 97, "bunching onion", "japanese bunching onion", "negi"]]},
+{"id": "mint-family", "q": "Name a culinary herb in the Lamiaceae family (square stems, aromatic leaves)", "a": [
+ ["Mint", 4, "peppermint", "spearmint"], ["Basil", 16], ["Rosemary", 28], ["Thyme", 32], ["Oregano", 38], ["Sage", 42],
+ ["Lavender", 60], ["Marjoram", 66], ["Lemon balm", 78, "melissa"], ["Savory", 88, "summer savory", "winter savory"],
+ ["Shiso", 94, "perilla"], ["Hyssop", 97]]},
+{"id": "carrot-family", "q": "Name a vegetable, herb or spice in the umbellifer family (Apiaceae)", "a": [
+ ["Carrot", 3, "carrots"], ["Parsley", 14], ["Celery", 18], ["Parsnip", 24, "parsnips"], ["Fennel", 34],
+ ["Coriander", 38, "cilantro"], ["Dill", 46], ["Cumin", 58], ["Celeriac", 66, "celery root"], ["Caraway", 72],
+ ["Anise", 78, "aniseed"], ["Chervil", 86], ["Lovage", 92], ["Angelica", 95], ["Ajwain", 99, "carom", "ajowan"]]},
+{"id": "cucurbits", "q": "Name a fruit or vegetable in the cucurbit family (Cucurbitaceae)", "a": [
+ ["Cucumber", 6, "cucumbers"], ["Pumpkin", 8, "pumpkins"], ["Watermelon", 14], ["Courgette", 18, "zucchini", "marrow"],
+ ["Melon", 22, "cantaloupe", "honeydew", "muskmelon", "honeydew melon", "galia"], ["Squash", 26, "butternut squash", "butternut", "acorn squash", "spaghetti squash"],
+ ["Gourd", 48, "bottle gourd", "calabash"], ["Gherkin", 62, "gherkins"], ["Bitter melon", 82, "bitter gourd", "karela"],
+ ["Luffa", 88, "loofah", "loofa"], ["Chayote", 94, "choko", "christophine"]]},
+{"id": "cereals", "q": "Name a true cereal grain (a grass, so not quinoa or buckwheat)", "a": [
+ ["Wheat", 4], ["Rice", 8], ["Oats", 14, "oat"], ["Barley", 18], ["Maize", 20, "corn", "sweetcorn"], ["Rye", 30],
+ ["Millet", 56], ["Sorghum", 68], ["Spelt", 74], ["Wild rice", 82], ["Triticale", 90], ["Teff", 93, "tef"], ["Fonio", 98]]},
+{"id": "citrus", "q": "Name a citrus fruit", "a": [
+ ["Orange", 3, "oranges", "sweet orange", "navel orange"], ["Lemon", 5, "lemons"], ["Lime", 9, "limes"], ["Grapefruit", 14],
+ ["Mandarin", 24, "mandarin orange"], ["Tangerine", 26], ["Clementine", 30], ["Satsuma", 40], ["Blood orange", 48],
+ ["Kumquat", 54, "cumquat"], ["Pomelo", 58, "pummelo", "shaddock"], ["Yuzu", 66], ["Bergamot", 72, "bergamot orange"],
+ ["Tangelo", 78, "ugli fruit", "ugli", "minneola"], ["Key lime", 80], ["Seville orange", 82, "bitter orange", "sour orange"],
+ ["Citron", 86, "etrog"], ["Makrut lime", 88, "kaffir lime"], ["Calamansi", 92, "calamondin"], ["Finger lime", 94],
+ ["Buddha's hand", 96, "buddhas hand citron", "fingered citron"], ["Sudachi", 99]]},
+{"id": "prunus", "q": "Name a fruit or nut that grows on a tree of the genus Prunus", "a": [
+ ["Cherry", 5, "cherries", "sour cherry", "sweet cherry"], ["Plum", 7, "plums", "prune"], ["Peach", 9, "peaches"],
+ ["Apricot", 20, "apricots"], ["Nectarine", 30, "nectarines"], ["Almond", 50, "almonds"], ["Damson", 72, "damsons"],
+ ["Sloe", 84, "sloes", "blackthorn"], ["Greengage", 90, "greengages"], ["Mirabelle", 96, "mirabelle plum"]]},
+{"id": "wine-bottles", "q": "Name a wine or champagne bottle size larger than the standard 75 cl bottle", "a": [
+ ["Magnum", 4], ["Jeroboam", 28, "double magnum"], ["Methuselah", 46, "imperial", "methuselem"], ["Nebuchadnezzar", 50],
+ ["Balthazar", 66, "balthasar"], ["Rehoboam", 78], ["Salmanazar", 84, "shalmaneser"], ["Melchior", 92], ["Solomon", 96],
+ ["Sovereign", 97], ["Goliath", 98, "primat"], ["Melchizedek", 99, "midas"]]}
+]}

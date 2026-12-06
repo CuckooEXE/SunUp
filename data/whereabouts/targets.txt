@@ -1,0 +1,266 @@
+# Whereabouts — wish list of places for fetch_photos.py.
+# One target per line:  key | place label | country | continent | lat | lon | radius km | level | query
+#   continent: AF AS EU NA SA OC      level: 1 famous landmark, 2 well known, 3 ordinary / obscure
+#   query: optional search words. Prefix with "!" when the label names a specific landmark, so that
+#          only photos matching the words are accepted (otherwise any outdoor photo in the radius will do).
+# The photo's own coordinates (from Wikimedia Commons) are what the game scores against; lat/lon here
+# only say where to look. Max 4 targets per country.
+
+# ---- Europe
+paris|Eiffel Tower, Paris, France|France|EU|48.8584|2.2945|3|1|!Eiffel
+msm|Mont-Saint-Michel, France|France|EU|48.636|-1.511|5|1|!Mont-Saint-Michel
+colmar|Colmar, Alsace, France|France|EU|48.0745|7.358|2|2|Colmar
+london|Tower Bridge, London, United Kingdom|United Kingdom|EU|51.5055|-0.0754|2|1|!Tower Bridge
+edinburgh|Edinburgh, Scotland, United Kingdom|United Kingdom|EU|55.9486|-3.1999|3|2|Edinburgh
+skye|Isle of Skye, Scotland, United Kingdom|United Kingdom|EU|57.45|-6.2|25|2|Skye
+causeway|Giant's Causeway, Northern Ireland, United Kingdom|United Kingdom|EU|55.2408|-6.5116|3|2|!Giant's Causeway
+rome|Colosseum, Rome, Italy|Italy|EU|41.8902|12.4922|1.5|1|!Colosseum
+venice|Venice, Italy|Italy|EU|45.4375|12.3358|2|1|Venice
+manarola|Manarola, Cinque Terre, Italy|Italy|EU|44.1068|9.7291|2|2|Manarola
+matera|Matera, Italy|Italy|EU|40.6663|16.6112|3|2|Matera
+barcelona|Barcelona, Spain|Spain|EU|41.4036|2.1744|1.5|2|!Sagrada
+granada|Alhambra, Granada, Spain|Spain|EU|37.1761|-3.5881|3|1|!Alhambra
+ronda|Ronda, Andalusia, Spain|Spain|EU|36.7405|-5.1658|2|2|Ronda
+berlin|Brandenburg Gate, Berlin, Germany|Germany|EU|52.5163|13.3777|1|1|!Brandenburg
+neuschwanstein|Neuschwanstein Castle, Bavaria, Germany|Germany|EU|47.5576|10.7498|4|1|!Neuschwanstein
+hamburg|Speicherstadt, Hamburg, Germany|Germany|EU|53.5436|9.9937|1.5|2|!Speicherstadt
+lisbon|Belém Tower, Lisbon, Portugal|Portugal|EU|38.6916|-9.216|1.5|1|!Torre Belém
+porto|Porto, Portugal|Portugal|EU|41.1406|-8.611|2|2|Porto
+amsterdam|Amsterdam, Netherlands|Netherlands|EU|52.3702|4.8897|2|1|Amsterdam
+bruges|Bruges, Belgium|Belgium|EU|51.2085|3.2247|2|2|
+zermatt|Matterhorn, Zermatt, Switzerland|Switzerland|EU|46.0|7.72|10|1|!Matterhorn
+lucerne|Lucerne, Switzerland|Switzerland|EU|47.0516|8.3075|1.5|2|
+hallstatt|Hallstatt, Austria|Austria|EU|47.5622|13.6493|3|1|Hallstatt
+prague|Prague, Czechia|Czechia|EU|50.0865|14.4114|1.5|1|Prague
+krumlov|Český Krumlov, Czechia|Czechia|EU|48.8105|14.3152|2|2|
+krakow|Kraków, Poland|Poland|EU|50.0617|19.9373|1.5|2|
+gdansk|Gdańsk, Poland|Poland|EU|54.3497|18.6533|1.5|2|
+budapest|Budapest, Hungary|Hungary|EU|47.5071|19.0457|2|1|!Parliament
+athens|Acropolis, Athens, Greece|Greece|EU|37.9715|23.7267|2|1|!Acropolis
+santorini|Santorini, Greece|Greece|EU|36.42|25.43|10|1|Santorini
+meteora|Meteora, Greece|Greece|EU|39.7217|21.6306|5|2|Meteora
+dubrovnik|Dubrovnik, Croatia|Croatia|EU|42.6412|18.1105|2|1|Dubrovnik
+plitvice|Plitvice Lakes, Croatia|Croatia|EU|44.8654|15.582|6|2|
+bled|Lake Bled, Slovenia|Slovenia|EU|46.3625|14.0938|3|2|Bled
+kotor|Bay of Kotor, Montenegro|Montenegro|EU|42.4247|18.7712|5|2|
+mostar|Mostar, Bosnia and Herzegovina|Bosnia and Herzegovina|EU|43.3373|17.815|1.5|2|
+berat|Berat, Albania|Albania|EU|40.705|19.952|3|3|
+ohrid|Ohrid, North Macedonia|North Macedonia|EU|41.111|20.79|4|3|
+rila|Rila Monastery, Bulgaria|Bulgaria|EU|42.1335|23.3403|3|3|
+sighisoara|Sighișoara, Romania|Romania|EU|46.2197|24.7926|2|3|
+belgrade|Belgrade, Serbia|Serbia|EU|44.8231|20.4503|3|3|
+kyiv|Kyiv, Ukraine|Ukraine|EU|50.4346|30.5571|4|2|
+moscow|Saint Basil's Cathedral, Moscow, Russia|Russia|EU|55.7525|37.6231|1|1|!Basil
+petersburg|Saint Petersburg, Russia|Russia|EU|59.9401|30.3289|2|2|
+tallinn|Tallinn, Estonia|Estonia|EU|59.4372|24.7453|1.5|2|
+riga|Riga, Latvia|Latvia|EU|56.9475|24.1069|1.5|3|
+trakai|Trakai, Lithuania|Lithuania|EU|54.6525|24.9336|2|3|
+helsinki|Helsinki, Finland|Finland|EU|60.1704|24.9522|1.5|2|
+stockholm|Stockholm, Sweden|Sweden|EU|59.325|18.0707|1.5|2|
+geiranger|Geirangerfjord, Norway|Norway|EU|62.1015|7.094|10|2|
+lofoten|Reine, Lofoten, Norway|Norway|EU|67.9324|13.0887|6|2|
+copenhagen|Nyhavn, Copenhagen, Denmark|Denmark|EU|55.6798|12.5907|0.8|1|!Nyhavn
+skogafoss|Skógafoss, Iceland|Iceland|EU|63.5321|-19.5114|2|2|!Skógafoss
+kirkjufell|Kirkjufell, Iceland|Iceland|EU|64.9417|-23.3053|5|2|
+moher|Cliffs of Moher, Ireland|Ireland|EU|52.9719|-9.4265|5|2|
+valletta|Valletta, Malta|Malta|EU|35.8989|14.5146|2|3|
+istanbul|Hagia Sophia, Istanbul, Turkey|Turkey|EU|41.0086|28.98|1.5|1|!Hagia Sophia
+faroe|Vágar, Faroe Islands|Faroe Islands|EU|62.09|-7.3|12|3|
+luxembourg|Luxembourg City, Luxembourg|Luxembourg|EU|49.6106|6.1319|2|3|
+
+# ---- Asia
+greatwall|Great Wall of China near Beijing, China|China|AS|40.4|116.3|40|1|!Great Wall
+shanghai|Shanghai, China|China|AS|31.2397|121.4998|3|1|
+yangshuo|Yangshuo, Guangxi, China|China|AS|24.78|110.49|25|2|
+lhasa|Potala Palace, Lhasa, Tibet, China|China|AS|29.6578|91.117|2|2|!Potala
+fuji|Mount Fuji, Japan|Japan|AS|35.45|138.75|28|1|!Fuji
+kyoto|Kyoto, Japan|Japan|AS|34.9949|135.785|3|1|
+miyajima|Itsukushima Shrine, Miyajima, Japan|Japan|AS|34.2959|132.3185|1.5|2|!Itsukushima
+shirakawa|Shirakawa-gō, Japan|Japan|AS|36.2578|136.906|3|2|
+seoul|Gyeongbokgung Palace, Seoul, South Korea|South Korea|AS|37.5796|126.977|1|2|!Gyeongbokgung
+busan|Busan, South Korea|South Korea|AS|35.13|129.08|10|3|
+taipei|Taipei, Taiwan|Taiwan|AS|25.0336|121.5648|4|2|!Taipei 101
+hongkong|Hong Kong|Hong Kong|AS|22.2936|114.1694|3|1|
+ulaanbaatar|Ulaanbaatar, Mongolia|Mongolia|AS|47.9187|106.9177|6|3|
+agra|Taj Mahal, Agra, India|India|AS|27.1751|78.0421|1.5|1|!Taj Mahal
+jaipur|Jaipur, Rajasthan, India|India|AS|26.9239|75.8267|8|2|
+varanasi|Varanasi, India|India|AS|25.3109|83.0107|2|2|
+jaisalmer|Jaisalmer, Rajasthan, India|India|AS|26.9124|70.9126|3|3|
+kathmandu|Boudhanath, Kathmandu, Nepal|Nepal|AS|27.7215|85.362|0.8|2|
+khumbu|Khumbu, Nepal|Nepal|AS|27.85|86.75|20|2|
+paro|Paro Taktsang, Bhutan|Bhutan|AS|27.4919|89.3635|3|2|
+sigiriya|Sigiriya, Sri Lanka|Sri Lanka|AS|7.957|80.7603|3|2|
+galle|Galle, Sri Lanka|Sri Lanka|AS|6.0261|80.2168|1.5|3|
+dhaka|Dhaka, Bangladesh|Bangladesh|AS|23.72|90.4|6|3|
+lahore|Badshahi Mosque, Lahore, Pakistan|Pakistan|AS|31.588|74.3107|1.5|3|!Badshahi
+male|Malé, Maldives|Maldives|AS|4.175|73.509|3|3|
+bangkok|Wat Arun, Bangkok, Thailand|Thailand|AS|13.7437|100.4889|1|1|!Wat Arun
+phiphi|Ko Phi Phi, Thailand|Thailand|AS|7.74|98.77|8|2|
+halong|Cát Bà Island, Hạ Long Bay, Vietnam|Vietnam|AS|20.9|107.1|22|1|
+hoian|Hội An, Vietnam|Vietnam|AS|15.8773|108.326|1.5|2|
+angkor|Angkor Wat, Cambodia|Cambodia|AS|13.4125|103.867|1.5|1|!Angkor Wat
+luangprabang|Luang Prabang, Laos|Laos|AS|19.886|102.135|3|3|
+bagan|Bagan, Myanmar|Myanmar|AS|21.17|94.86|8|2|
+kl|Petronas Towers, Kuala Lumpur, Malaysia|Malaysia|AS|3.1579|101.7116|2|1|!Petronas
+georgetown|George Town, Penang, Malaysia|Malaysia|AS|5.4141|100.3288|2|3|
+singapore|Marina Bay, Singapore|Singapore|AS|1.2834|103.8607|1.5|1|
+borobudur|Borobudur, Java, Indonesia|Indonesia|AS|-7.6079|110.2038|1.5|2|!Borobudur
+bromo|Mount Bromo, Java, Indonesia|Indonesia|AS|-7.942|112.953|12|2|
+bali|Pura Ulun Danu Bratan, Bali, Indonesia|Indonesia|AS|-8.275|115.166|2|2|!Bratan
+banaue|Banaue Rice Terraces, Philippines|Philippines|AS|16.92|121.06|12|3|
+dubai|Burj Khalifa, Dubai, United Arab Emirates|United Arab Emirates|AS|25.1972|55.2744|3|1|!Burj Khalifa
+abudhabi|Sheikh Zayed Grand Mosque, Abu Dhabi, United Arab Emirates|United Arab Emirates|AS|24.4128|54.475|1.5|2|!Sheikh Zayed
+petra|Petra, Jordan|Jordan|AS|30.3285|35.4444|3|1|Petra
+wadirum|Wadi Rum, Jordan|Jordan|AS|29.57|35.42|20|2|
+jaffa|Jaffa, Tel Aviv, Israel|Israel|AS|32.0535|34.7522|2|3|
+byblos|Byblos, Lebanon|Lebanon|AS|34.1195|35.6465|2|3|
+isfahan|Naqsh-e Jahan Square, Isfahan, Iran|Iran|AS|32.6575|51.6777|1|2|
+persepolis|Persepolis, Iran|Iran|AS|29.9352|52.8914|2|2|
+yazd|Yazd, Iran|Iran|AS|31.8974|54.3675|3|3|
+samarkand|Registan, Samarkand, Uzbekistan|Uzbekistan|AS|39.6547|66.9758|1|2|!Registan
+khiva|Khiva, Uzbekistan|Uzbekistan|AS|41.3783|60.3639|1.5|3|
+astana|Astana, Kazakhstan|Kazakhstan|AS|51.1283|71.4305|5|3|
+bishkek|Ala Archa, Kyrgyzstan|Kyrgyzstan|AS|42.56|74.48|15|3|
+iskanderkul|Iskanderkul, Tajikistan|Tajikistan|AS|39.07|68.37|10|3|
+muscat|Muscat, Oman|Oman|AS|23.6|58.55|25|3|
+alula|AlUla, Saudi Arabia|Saudi Arabia|AS|26.7|37.95|30|3|
+doha|Doha, Qatar|Qatar|AS|25.29|51.53|6|3|
+tbilisi|Tbilisi, Georgia|Georgia|AS|41.69|44.81|3|3|
+kazbegi|Gergeti Trinity Church, Kazbegi, Georgia|Georgia|AS|42.6625|44.6203|5|3|
+khorvirap|Khor Virap, Armenia|Armenia|AS|39.8784|44.5761|3|3|
+baku|Baku, Azerbaijan|Azerbaijan|AS|40.366|49.835|4|3|
+cappadocia|Cappadocia, Turkey|Turkey|AS|38.643|34.83|10|1|
+pamukkale|Hierapolis, Pamukkale, Turkey|Turkey|AS|37.9204|29.1187|3|2|
+baikal|Lake Baikal, Russia|Russia|AS|53.2|107.34|60|3|Baikal
+
+# ---- Africa
+giza|Pyramids of Giza, Egypt|Egypt|AF|29.9773|31.1325|4|1|!Giza pyramid
+abusimbel|Abu Simbel, Egypt|Egypt|AF|22.3372|31.6258|2|2|
+luxor|Luxor, Egypt|Egypt|AF|25.6996|32.6391|5|2|
+chefchaouen|Chefchaouen, Morocco|Morocco|AF|35.1688|-5.2636|4|2|
+aitbenhaddou|Aït Benhaddou, Morocco|Morocco|AF|31.047|-7.1319|2|2|
+marrakech|Marrakech, Morocco|Morocco|AF|31.6258|-7.9891|2|2|
+merzouga|Erg Chebbi, Merzouga, Morocco|Morocco|AF|31.14|-4.0|15|3|
+sidibou|Carthage, Tunisia|Tunisia|AF|36.8687|10.3417|1.5|3|
+eldjem|Amphitheatre of El Djem, Tunisia|Tunisia|AF|35.2964|10.7069|1|3|
+constantine|Constantine, Algeria|Algeria|AF|36.365|6.6147|4|3|
+ghardaia|Ghardaïa, Algeria|Algeria|AF|32.49|3.67|6|3|
+dakar|Gorée Island, Dakar, Senegal|Senegal|AF|14.7|-17.45|10|3|
+djenne|Great Mosque of Djenné, Mali|Mali|AF|13.9053|-4.5556|1.5|2|
+capecoast|Cape Coast, Ghana|Ghana|AF|5.1036|-1.2414|4|3|
+lagos|Lagos, Nigeria|Nigeria|AF|6.45|3.4|15|3|
+lalibela|Lalibela, Ethiopia|Ethiopia|AF|12.0317|39.0411|2|2|
+simien|Simien Mountains, Ethiopia|Ethiopia|AF|13.23|38.05|30|3|
+nairobi|Nairobi, Kenya|Kenya|AF|-1.2864|36.8172|4|3|
+kilimanjaro|Mount Kilimanjaro, Tanzania|Tanzania|AF|-3.15|37.35|25|1|Kilimanjaro
+zanzibar|Stone Town, Zanzibar, Tanzania|Tanzania|AF|-6.1622|39.1921|2|2|
+kampala|Kampala, Uganda|Uganda|AF|0.3136|32.5811|6|3|
+kigali|Kigali, Rwanda|Rwanda|AF|-1.95|30.06|6|3|
+vicfalls|Victoria Falls, Zambia–Zimbabwe border|Zambia|AF|-17.9243|25.8572|3|1|
+chobe|Chobe River, Kasane, Botswana|Botswana|AF|-17.8|25.1|25|3|
+sossusvlei|Sossusvlei, Namibia|Namibia|AF|-24.74|15.3|25|2|
+luderitz|Lüderitz, Namibia|Namibia|AF|-26.6481|15.1594|12|3|
+capetown|Cape Town, South Africa|South Africa|AF|-33.92|18.42|8|1|
+blyde|Blyde River Canyon, South Africa|South Africa|AF|-24.57|30.8|15|3|
+drakensberg|Drakensberg, South Africa|South Africa|AF|-28.75|28.9|25|3|
+lesotho|Lesotho highlands|Lesotho|AF|-29.5|28.4|55|3|
+baobabs|Avenue of the Baobabs, Madagascar|Madagascar|AF|-20.2508|44.4183|3|2|
+tana|Antananarivo, Madagascar|Madagascar|AF|-18.91|47.53|5|3|
+mauritius|Port Louis, Mauritius|Mauritius|AF|-20.3|57.55|35|3|
+seychelles|La Digue, Seychelles|Seychelles|AF|-4.36|55.83|6|2|
+caboverde|São Vicente, Cape Verde|Cape Verde|AF|16.85|-24.97|12|3|
+meroe|Pyramids of Meroë, Sudan|Sudan|AF|16.9383|33.7489|3|3|
+leptis|Leptis Magna, Libya|Libya|AF|32.6383|14.2906|3|3|
+reunion|Réunion|Réunion|AF|-21.1|55.5|25|3|
+abidjan|Abidjan, Côte d'Ivoire|Côte d'Ivoire|AF|5.32|-4.02|8|3|
+ganvie|Ganvié, Benin|Benin|AF|6.4667|2.4167|5|3|
+ilhamoz|Island of Mozambique, Mozambique|Mozambique|AF|-15.0367|40.7328|3|3|
+addis|Addis Ababa, Ethiopia|Ethiopia|AF|9.02|38.75|6|3|
+windhoek|Windhoek, Namibia|Namibia|AF|-22.57|17.08|6|3|
+
+# ---- North America
+sf|Golden Gate Bridge, San Francisco, United States|United States|NA|37.8199|-122.4783|5|1|!Golden Gate Bridge
+nyc|New York City, United States|United States|NA|40.7033|-74.0|5|1|Manhattan
+grandcanyon|Grand Canyon, Arizona, United States|United States|NA|36.06|-112.14|12|1|
+banff|Moraine Lake, Banff National Park, Canada|Canada|NA|51.3217|-116.186|4|2|
+quebec|Québec City, Canada|Canada|NA|46.812|-71.205|2|2|
+toronto|Toronto, Canada|Canada|NA|43.6426|-79.3871|5|1|
+peggys|Peggy's Cove, Nova Scotia, Canada|Canada|NA|44.4928|-63.9169|2|3|
+chichen|Chichén Itzá, Mexico|Mexico|NA|20.6843|-88.5678|1.5|1|
+guanajuato|Guanajuato, Mexico|Mexico|NA|21.017|-101.257|3|2|
+cdmx|Mexico City, Mexico|Mexico|NA|19.4326|-99.1332|2|2|
+teotihuacan|Teotihuacan, Mexico|Mexico|NA|19.6925|-98.8438|2|2|
+antigua|Antigua Guatemala, Guatemala|Guatemala|NA|14.5586|-90.7339|2|2|
+tikal|Tikal, Guatemala|Guatemala|NA|17.222|-89.6237|2|2|
+atitlan|Lake Atitlán, Guatemala|Guatemala|NA|14.69|-91.2|12|3|
+arenal|Arenal Volcano, Costa Rica|Costa Rica|NA|10.463|-84.703|12|3|
+panama|Panama City, Panama|Panama|NA|8.97|-79.53|6|2|
+havana|Havana, Cuba|Cuba|NA|23.1367|-82.3589|3|2|
+trinidadcuba|Trinidad, Cuba|Cuba|NA|21.8022|-79.9842|2|3|
+jamaica|Kingston, Jamaica|Jamaica|NA|17.99|-76.79|12|3|
+santodomingo|Santo Domingo, Dominican Republic|Dominican Republic|NA|18.4736|-69.8833|2|3|
+sanjuan|Old San Juan, Puerto Rico|Puerto Rico|NA|18.4671|-66.1185|2|3|
+citadelle|Citadelle Laferrière, Haiti|Haiti|NA|19.5736|-72.2439|3|3|
+granadani|Granada, Nicaragua|Nicaragua|NA|11.93|-85.956|3|3|
+copan|Copán Ruinas, Honduras|Honduras|NA|14.84|-89.14|3|3|
+belize|Lamanai, Belize|Belize|NA|17.3|-88.6|60|3|
+ilulissat|Ilulissat, Greenland|Greenland|NA|69.22|-51.1|15|3|
+pitons|The Pitons, Saint Lucia|Saint Lucia|NA|13.83|-61.06|8|3|
+willemstad|Willemstad, Curaçao|Curaçao|NA|12.1069|-68.9333|2|3|
+elsalvador|San Salvador, El Salvador|El Salvador|NA|13.75|-89.2|35|3|
+nassau|Nassau, Bahamas|Bahamas|NA|25.06|-77.345|10|3|
+bridgetown|Bridgetown, Barbados|Barbados|NA|13.16|-59.55|18|3|
+
+# ---- South America
+rio|Rio de Janeiro, Brazil|Brazil|SA|-22.95|-43.19|6|1|
+salvador|Pelourinho, Salvador, Brazil|Brazil|SA|-12.9714|-38.5108|1.5|2|
+brasilia|Brasília, Brazil|Brazil|SA|-15.7997|-47.8645|3|2|
+iguazu|Iguazú Falls, Argentina–Brazil border|Argentina|SA|-25.6953|-54.4367|4|1|
+peritomoreno|Perito Moreno Glacier, Argentina|Argentina|SA|-50.4967|-73.05|10|2|
+laboca|La Boca, Buenos Aires, Argentina|Argentina|SA|-34.6394|-58.3628|1|2|
+fitzroy|Mount Fitz Roy, El Chaltén, Argentina|Argentina|SA|-49.3|-72.95|15|2|
+paine|Torres del Paine, Chile|Chile|SA|-51.0|-73.0|30|2|
+rapanui|Easter Island (Rapa Nui), Chile|Chile|SA|-27.12|-109.35|12|2|
+valparaiso|Valparaíso, Chile|Chile|SA|-33.0458|-71.6197|3|2|
+atacama|Valle de la Luna, Atacama Desert, Chile|Chile|SA|-22.92|-68.29|10|3|
+machupicchu|Machu Picchu, Peru|Peru|SA|-13.1631|-72.545|2|1|
+cusco|Cusco, Peru|Peru|SA|-13.5167|-71.9781|2|2|
+arequipa|Arequipa, Peru|Peru|SA|-16.3988|-71.5369|3|3|
+uyuni|Salar de Uyuni, Bolivia|Bolivia|SA|-20.2|-67.5|60|2|
+lapaz|La Paz, Bolivia|Bolivia|SA|-16.4958|-68.1336|5|3|
+quito|Quito, Ecuador|Ecuador|SA|-0.2202|-78.5123|3|3|
+galapagos|Galápagos Islands, Ecuador|Ecuador|SA|-0.6|-90.5|120|2|
+cotopaxi|Cotopaxi, Ecuador|Ecuador|SA|-0.68|-78.44|20|3|
+cartagena|Cartagena, Colombia|Colombia|SA|10.4236|-75.5506|2|2|
+guatape|Guatapé, Colombia|Colombia|SA|6.2206|-75.17|5|3|
+bogota|Bogotá, Colombia|Colombia|SA|4.5981|-74.0758|3|3|
+angel|Canaima National Park, Venezuela|Venezuela|SA|5.9675|-62.5356|10|2|
+colonia|Colonia del Sacramento, Uruguay|Uruguay|SA|-34.4714|-57.8511|2|3|
+montevideo|Montevideo, Uruguay|Uruguay|SA|-34.9058|-56.2|4|3|
+asuncion|Asunción, Paraguay|Paraguay|SA|-25.2822|-57.6351|5|3|
+kaieteur|Kaieteur Falls, Guyana|Guyana|SA|5.175|-59.48|4|3|
+paramaribo|Paramaribo, Suriname|Suriname|SA|5.8261|-55.1503|3|3|
+stanley|Stanley, Falkland Islands|Falkland Islands|SA|-51.6922|-57.8589|6|3|
+ushuaia|Ushuaia, Tierra del Fuego, Argentina|Argentina|SA|-54.8019|-68.303|6|3|
+
+# ---- Oceania
+sydney|Sydney Harbour, Sydney, Australia|Australia|OC|-33.8568|151.2153|2|1|!Opera House
+uluru|Uluru, Northern Territory, Australia|Australia|OC|-25.3444|131.0369|10|1|
+apostles|Twelve Apostles, Victoria, Australia|Australia|OC|-38.6621|143.1051|3|2|
+melbourne|Melbourne, Australia|Australia|OC|-37.8183|144.9671|2|2|
+milford|Milford Sound, New Zealand|New Zealand|OC|-44.6414|167.8974|8|2|
+wellington|Wellington, New Zealand|New Zealand|OC|-41.2866|174.7756|4|3|
+aoraki|Aoraki / Mount Cook, New Zealand|New Zealand|OC|-43.73|170.1|25|2|
+queenstown|Queenstown, New Zealand|New Zealand|OC|-45.0312|168.6626|6|2|
+fiji|Fiji|Fiji|OC|-17.7|177.6|100|3|
+borabora|Bora Bora, French Polynesia|French Polynesia|OC|-16.5004|-151.7415|10|2|
+moorea|Moorea, French Polynesia|French Polynesia|OC|-17.5388|-149.8295|10|3|
+vanuatu|Efate, Vanuatu|Vanuatu|OC|-17.7|168.35|30|3|
+png|Port Moresby, Papua New Guinea|Papua New Guinea|OC|-9.4438|147.1803|20|3|
+noumea|Nouméa, New Caledonia|New Caledonia|OC|-22.2758|166.458|10|3|
+honolulu|Honolulu, Hawaii, United States|United States|OC|21.2614|-157.8059|8|2|
+palau|Palau|Palau|OC|7.35|134.47|30|3|
+rarotonga|Rarotonga, Cook Islands|Cook Islands|OC|-21.23|-159.78|10|3|
+samoa|Upolu, Samoa|Samoa|OC|-13.9|-171.75|40|3|
+tonga|Tongatapu, Tonga|Tonga|OC|-21.17|-175.2|30|3|
+guam|Guam|Guam|OC|13.45|144.78|25|3|

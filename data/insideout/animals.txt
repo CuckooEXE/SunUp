@@ -1,0 +1,135 @@
+# Inside Out puzzles: animals.
+# Syntax: see tools/builders/insideout.py. One puzzle per block, blank line between blocks.
+#   [clue text => answer | alternative | alternative]   clues may be nested three deep
+#   note: one line shown when the puzzle is finished
+
+An [sea creature with [number of legs on a [web-spinning creature => spider] => eight] arms => octopus]
+has [number of little [farm animals that oink => pigs] in the fairy tale with the big bad wolf => three]
+[card suit that is red and not diamonds => hearts] and
+[colour of a clear [what's above the clouds; rhymes with "fly" => sky] => blue]
+[what a [Dracula, for one => vampire] drinks => blood], and it can
+[what you do to a [sour yellow fruit => lemon] to get the juice out => squeeze] through any gap bigger than its
+[bird's bill => beak].
+note: Two of the hearts pump blood through the gills; the third serves the rest of the body.
+
+[Long-legged wading birds, often seen as plastic lawn ornaments, that like to stand on [number after zero => one] leg => Flamingos | Flamingoes]
+are born [colour of an [animal with a trunk => elephant] => grey | gray] and turn
+[colour you get by mixing red and [colour of [frozen flakes that fall from the sky => snow] => white] => pink]
+from the [small shellfish served in a [mixed drink with a little umbrella => cocktail] as a starter => shrimp | prawn | prawns | shrimps]
+and algae they eat.
+note: The pigments are carotenoids, the same family that makes carrots orange.
+
+[Body of salt [what flows from a tap => water], such as the Dead or the Red => Sea]
+[playful whiskered swimmers that float on their [opposite of fronts => backs] and crack shellfish on their chests => otters]
+[grip; "___ on tight!" => hold]
+[they point to the numbers on the face of a [timepiece hanging on a [side of a room; Humpty Dumpty sat on one => wall] => clock] => hands]
+while they [what you do in a [piece of furniture with a mattress => bed] at night => sleep]
+so that they do not [a heap of wind-blown [frozen white stuff a plough clears from roads => snow]; also to float along with the current => drift]
+[opposite of together => apart].
+note: A group of resting otters is called a raft.
+
+[Stocky burrowing marsupials of [country whose capital is Canberra => Australia] => Wombats]
+are the only [what a [place with cages, keepers and a gift shop => zoo] is full of => animals]
+known to produce [shape of a [spotted thing you roll in a board game => die | dice] => cube]-shaped droppings; each one
+[what X does to the spot, according to [sea robbers with eye patches => pirates] => marks]
+its territory with [opposite of big => little | small]
+[neat piles, as of [flat round breakfast cakes served with [sweet sauce tapped from maple trees => syrup] => pancakes] => stacks] of them.
+note: Cubes do not roll away, which is handy on top of rocks and logs.
+
+A [tallest animal on [our home planet => Earth] => giraffe]
+has exactly the [opposite of different => same] number of
+[what a [long winter wrap, often knitted, that goes with [what you wear on your hands in the cold => gloves | mittens] => scarf] keeps warm => neck]
+[what a [pet that barks => dog] likes to bury => bones] as a
+[___ being: a person => human]:
+[number of days in a [Monday-to-Sunday stretch => week] => seven].
+note: Each of a giraffe's seven can be about 25 centimetres long.
+
+[Tiny hovering nectar-drinkers named for the [what you do to a tune when you have forgotten the words => hum] they make in the air => Hummingbirds | Hummingbird]
+are the only [creatures with feathers and [what angels and butterflies both have => wings] => birds]
+that can [travel by [aircraft with a [person at the controls in the cockpit => pilot] and jet engines => plane | aeroplane | airplane | jet plane] => fly]
+[opposite of forwards => backwards | backward], and their
+[organs that pump [red liquid in your veins => blood] => hearts]
+can beat over a [ten [a century is this many years: one ___ => hundred]s => thousand]
+times a [sixty [what a stopwatch counts => seconds] => minute].
+note: Their wings trace a figure of eight, which is what lets them hover and reverse.
+
+A [like the North or South [long thin rod; a fishing ___ => Pole] => polar]
+[Winnie-the-Pooh or Paddington, for one => bear]'s
+[soft hair on a [pet that purrs => cat] => fur]
+is not [colour of [what a cow gives => milk] => white]
+but [like [what [what you look out of from indoors => window] panes are made of => glass], or a ghost in a cartoon => see-through | transparent | see through],
+and the [the body's outer covering, where you rub in sun cream => skin]
+underneath is [colour of [fuel dug from a mine; Santa's gift for the naughty => coal] => black].
+note: The hollow hairs scatter light, which is why the coat looks white.
+
+[Colourful-winged insects that start out as [crawling leaf-munchers, like the Very Hungry one in the picture book => caterpillars | caterpillar] => Butterflies]
+[sense that tells sweet from [like a lemon => sour] => taste]
+with their [what [things you pull on before [footwear with laces => shoes] => socks] go on => feet]
+and [sip or gulp => drink] through a
+[muscle in your mouth that you stick out to be cheeky => tongue]
+shaped like a [thin tube for sipping a [cola or lemonade, to an American => soda] => straw].
+note: Landing on a leaf tells a butterfly at once whether it is a good place for eggs.
+
+An [night bird that hoots, a symbol of [what the "wise" have plenty of => wisdom] => owl]
+cannot move its [what you close when you [what you do when you are tired at night => sleep] => eyes],
+so it turns its [where you wear a [cap or bowler, for example => hat] => head]
+instead: up to [number of blind mice in the nursery rhyme => three]
+[fourths; American coins worth twenty-five [what a [American banknote, also called a buck => dollar] has a hundred of => cents] => quarters]
+of a [opposite of empty => full]
+[shape of a [what a car has four of, each with a tyre => wheel] => circle].
+note: Owl eyes are tubes rather than balls, held in place by rings of bone.
+
+[Animals that hang upside down in [rocky hollows in a hillside, explored by potholers => caves] => Bats]
+are the only [warm-blooded animals that feed their young on [white drink from a [farm animal that moos => cow] => milk] => mammals]
+that can truly fly, and most find their
+[word after "high" or "run" => way] in the
+[what you are in when the [glass things that glow in lamps: light ___ => bulbs] blow => dark]
+by [using your [pair on either side of your head => ears] => listening | hearing]
+to [sounds that bounce back when you shout in a [deep valley with steep sides, like the Grand one in Arizona => canyon] => echoes | echos].
+note: The trick is called echolocation; dolphins use it too.
+
+A [clever sea mammal that leaps and clicks; Flipper, for instance => dolphin]
+[takes forty [cheeky signals that go with a nudge => winks] => sleeps | naps | dozes]
+with [number of wheels on a [[big-top show with clowns and acrobats => circus] cycle with no handlebars => unicycle] => one]
+[what a [sea robber => pirate] covers with a patch => eye]
+[opposite of closed => open], resting only
+[fifty per cent => half] of its
+[organ you think with, inside your [bony case of the head => skull] => brain]
+at a [what a clock tells => time].
+note: The waking half keeps watch and remembers to surface for air.
+
+[Fish with fins that slice the surface in the film "[upper and lower parts of the mouth => Jaws]" => Sharks]
+have been [doing lengths in a [place with lanes, a deep end and a [person on a high chair who is trained to rescue people => lifeguard] => pool] => swimming]
+in the [the Atlantic and the [one whose name means "peaceful" => Pacific], for two => oceans | seas]
+for longer than [oaks and [evergreens with needles and cones => pines | firs | conifers], for example => trees]
+have been [getting bigger => growing] on
+[what a sailor in the crow's nest shouts on seeing the shore: "___ ho!" => land].
+note: Sharks go back roughly 450 million years; the first true trees came tens of millions of years later.
+
+[Sea creatures with trailing stingers, named after a [wobbly dessert set in a mould => jelly | jello] => Jellyfish]
+have drifted through the seas for over
+[number of points on a [twinkling shape; "wish upon a ___" => star], as usually drawn => five]
+[number of years in a [what the 1900s were: the twentieth ___ => century] => hundred]
+[a thousand thousand => million] years without a
+[what the Scarecrow wants in "The Wizard of [short for ounce => Oz]" => brain], a
+[what the [metal used for cans => Tin] Man asks the Wizard for => heart] or
+[what a skeleton is made of => bones].
+note: That makes them more than twice as old as the first dinosaurs.
+
+[Grey tree-hugging marsupial that is often wrongly called a [Paddington or Baloo => bear] => Koala]
+[swirly marks you leave on everything you touch, dusted for by [Sherlock Holmes and Hercule Poirot, for two => detectives] => fingerprints | prints]
+are so like [like people; "to err is ___" => human]
+ones that the two could be mixed up at a
+[what a [person who [takes what belongs to someone else => steals | robs] => thief | robber | burglar] commits => crime]
+[part of an act in a [drama performed on stage => play] => scene].
+note: Koalas are among the very few animals outside the primates to have fingerprints at all.
+
+[Ruler above a king, like Napoleon or [first ruler of imperial Rome, after whom the eighth month is named => Augustus] => Emperor]
+[black-and-white bird that waddles and cannot [what most birds do with their wings => fly] => penguin]
+[dads => fathers] balance the
+[what a [bird that clucks => hen | chicken] lays => egg]
+on their feet for [number of wheels on a [pedal-powered vehicle with handlebars => bicycle | bike] => two]
+[June and [the one after June => July], for example => months]
+of Antarctic [coldest season => winter]
+while the mothers fish at sea.
+note: The dads huddle together and eat nothing until the chicks hatch.

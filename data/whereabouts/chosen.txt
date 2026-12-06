@@ -1,0 +1,29 @@
+# Whereabouts — hand-picked photos. One per line:  target key | exact "File:…" title on Wikimedia Commons
+# The file must be among the candidates fetch_photos.py found for that target (same licence and
+# geotag checks apply). Without an entry the best-ranked candidate that is not in rejected.txt is used.
+belgrade | File:Stari železnički most nad Savom, Beograd.jpg
+halong | File:View of the sea from Cannon Fort Park on Cat Ba Island, Vietnam, 20240130 1601 4441.jpg
+baku | File:Dome of Taza Pir Mosque, Baku, Azerbaijan.jpg
+jaffa | File:Israel-2013-Jaffa 21-Fishing boats.JPG
+dubai | File:Front view from Burj Khalifa Metro Station.jpg
+chefchaouen | File:Chefchaouen vu de la route dOuezzane-jfgornet-2.jpg
+marrakech | File:El Badi Palace, Marrakesh, Morocco, 20250125 0957 7117.jpg
+lagos | File:Old African Alliance Insurance Building.jpg
+capetown | File:Cape Town City Bowl and Table Mountain at dawn.jpg
+baobabs | File:Twins Baobab Morondava Madagascar - panoramio.jpg
+meroe | File:Pyramids of Meroe in Bajrawiya, Sudan 09.jpg
+kigali | File:Downtown Kigali - Flickr - Dave Proffer (1).jpg
+teotihuacan | File:Pyramid of the Sun, Teotihuacan, from path to parking lot.jpg
+atitlan | File:San Pedro volcano - panoramio.jpg
+panama | File:Cidade do panamá 20182.jpg
+granadani | File:Nicaragua 2017-03-15 (33927426646).jpg
+nassau | File:Bahamas Cruise - beach - June 2018 (2333).jpg
+bridgetown | File:Bridgetown - 55373866442.jpg
+kathmandu | File:Pilgrims at Boudhanath 02.jpg
+abudhabi | File:Sheikh Zayed Masjid in Abu Dhabi, United Arab Emirates - panoramio (8).jpg
+sidibou | File:Western view of Basilica Damous El Karita.jpg
+simien | File:Mountain view - panoramio (6).jpg
+abidjan | File:Balade au plateau d'Abidjan 3.jpg
+lapaz | File:14-Teleférico-La-Paz-nX-6.jpg
+paramaribo | File:Waterkant,Suriname.jpg
+ushuaia | File:2019-03-10 02 ESPS BIO HESPIRIDES A33 - IMO 8803563.jpg

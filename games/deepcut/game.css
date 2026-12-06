@@ -1,0 +1,137 @@
+/* Deep Cut — record-sleeve look built only from the shared tokens. */
+#game { max-width: 560px; }
+.deepcut-kicker { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.deepcut-big { min-height: 48px; padding: 12px 28px; font-size: 17px; }
+.deepcut-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* progress pips */
+.deepcut-pips { display: flex; gap: 4px; align-items: flex-end; }
+.deepcut-pip { position: relative; width: 9px; height: 22px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.deepcut-pip i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); }
+.deepcut-pip.is-now { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* the record */
+.deepcut-turntable { position: relative; width: 190px; max-width: 60vw; margin: 8px auto 14px; }
+.deepcut-turntable.is-small { width: 150px; margin: 6px auto 16px; }
+.deepcut-disc { display: block; width: 100%; height: auto; }
+.deepcut-vinyl { fill: var(--ink); }
+.deepcut-groove { fill: none; stroke: var(--bg); stroke-width: 1; opacity: .22; }
+.deepcut-shine { fill: none; stroke: var(--bg); stroke-width: 10; stroke-linecap: round; opacity: .16; }
+.deepcut-label { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.deepcut-ring-bg { fill: none; stroke: var(--line); stroke-width: 6; }
+.deepcut-ring { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset .1s linear; }
+.deepcut-disc.is-late .deepcut-ring { stroke: var(--bad); }
+.deepcut-disc.is-late .deepcut-label { fill: var(--bad); }
+.deepcut-spin { transform-box: fill-box; transform-origin: center; }
+.deepcut-disc.is-playing .deepcut-spin { animation: deepcut-spin 2.4s linear infinite; }
+.deepcut-disc.is-idle .deepcut-spin { animation: deepcut-spin 9s linear infinite; }
+@keyframes deepcut-spin { to { transform: rotate(360deg); } }
+.deepcut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on-color); line-height: 1; pointer-events: none; }
+.deepcut-center b { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.deepcut-center span { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-top: 2px; }
+.deepcut-turntable.is-small .deepcut-center b { font-size: 26px; }
+
+/* intro */
+.deepcut-intro { text-align: center; padding-top: 8px; }
+.deepcut-intro h2 { font-size: 26px; font-weight: 900; margin-bottom: 10px; }
+.deepcut-intro p { margin: 0 auto 12px; max-width: 44ch; }
+.deepcut-warn { background: var(--surface-2); border-radius: var(--radius); padding: 10px 14px; font-size: 14px; }
+
+/* a prompt */
+.deepcut-prompt { font-size: clamp(22px, 6vw, 30px); font-weight: 900; text-align: center; margin: 18px 0 6px; text-wrap: balance; }
+.deepcut-form { display: flex; gap: 8px; }
+.deepcut-input {
+  flex: 1; min-width: 0; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink);
+  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 10px 18px; min-height: 48px;
+}
+.deepcut-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.deepcut-input::placeholder { color: var(--ink-2); font-weight: 500; opacity: .8; }
+.deepcut-form .su-btn { min-height: 48px; white-space: nowrap; }
+.deepcut-form.is-shaking { animation: deepcut-shake .35s; }
+.deepcut-form.is-shaking .deepcut-input { border-color: var(--bad); }
+@keyframes deepcut-shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.deepcut-pass { display: block; margin: 14px auto 0; background: none; border: 0; padding: 8px 10px; color: var(--ink-2); font-size: 14px; text-decoration: underline; cursor: pointer; }
+.deepcut-pass:hover { color: var(--ink); }
+
+/* reveal card */
+.deepcut-reveal { border-top: 6px solid var(--accent); text-align: center; }
+.deepcut-prompt-small { margin: 12px 0 4px; font-weight: 700; color: var(--ink-2); }
+.deepcut-score { display: flex; flex-direction: column; align-items: center; line-height: 1.05; margin: 6px 0 8px; }
+.deepcut-score b { font-size: 64px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.deepcut-score span { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.deepcut-score.is-zero b { color: var(--miss); }
+.deepcut-said { margin: 0 0 6px; }
+.deepcut-ends { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; text-align: left; }
+.deepcut-ends > div { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.deepcut-ends > div:last-child { text-align: right; }
+.deepcut-ends dt { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.deepcut-ends dd { margin: 2px 0 0; font-weight: 800; overflow-wrap: anywhere; }
+.deepcut-ends small { color: var(--ink-2); font-weight: 700; }
+.deepcut-running { color: var(--ink-2); font-size: 14px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+
+/* obvious → rare meter */
+.deepcut-meter { padding: 6px 18px 0; }
+.deepcut-meter.has-marker { padding-top: 34px; }
+.deepcut-meter-track { position: relative; height: 12px; border-radius: 999px; background: linear-gradient(90deg, var(--surface-2), var(--accent)); border: 1px solid var(--line); }
+.deepcut-tick { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: .35; }
+.deepcut-marker { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.deepcut-marker b {
+  position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--bg); font-size: 13px; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums;
+}
+.deepcut-meter-ends { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 5px; }
+
+/* summary */
+.deepcut-sleeve { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; border-top: 6px solid var(--accent); }
+.deepcut-total { line-height: 1; margin-top: 6px; white-space: nowrap; }
+.deepcut-total b { font-size: 60px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.deepcut-total span { font-size: 20px; font-weight: 800; color: var(--ink-2); }
+.deepcut-verdict { margin: 6px 0 0; font-weight: 800; }
+.deepcut-eq { display: flex; gap: 5px; align-items: stretch; height: 120px; }
+.deepcut-eq-col { width: 18px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+.deepcut-eq-col i { display: block; width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; flex: none; }
+.deepcut-eq-col span { font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.deepcut-eq-col em { font-style: normal; font-size: 10px; color: var(--ink-2); border-top: 1px solid var(--line); width: 100%; text-align: center; }
+.deepcut-actions { margin: 14px 0 20px; }
+.deepcut-list-title { font-size: 18px; font-weight: 900; }
+.deepcut-list-hint { margin: 2px 0 10px; font-size: 14px; }
+.deepcut-tracks { display: flex; flex-direction: column; gap: 8px; padding-bottom: 24px; }
+.deepcut-track { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.deepcut-track summary { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; cursor: pointer; list-style: none; border-radius: var(--radius); }
+.deepcut-track summary::-webkit-details-marker { display: none; }
+.deepcut-track-no { font-family: var(--mono); font-weight: 700; color: var(--ink-2); text-align: center; }
+.deepcut-track-main { display: flex; flex-direction: column; min-width: 0; }
+.deepcut-track-q { font-size: 13px; color: var(--ink-2); }
+.deepcut-track-a { font-weight: 800; overflow-wrap: anywhere; }
+.deepcut-track-a.is-zero { color: var(--ink-2); font-weight: 700; }
+.deepcut-track-pts { font-size: 22px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.deepcut-track-pts::after { content: '▾'; display: inline-block; margin-left: 8px; font-size: 14px; color: var(--ink-2); transition: transform .15s; }
+.deepcut-track[open] .deepcut-track-pts::after { transform: rotate(180deg); }
+.deepcut-track-pts.is-zero { color: var(--miss); }
+.deepcut-track .deepcut-meter { padding-bottom: 6px; }
+.deepcut-table { list-style: none; margin: 8px 0 0; padding: 0 14px 12px; }
+.deepcut-table li { display: grid; grid-template-columns: 1fr 72px 30px; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 14px; }
+.deepcut-table li:nth-child(odd) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.deepcut-table li.is-mine { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); font-weight: 800; }
+.deepcut-table-name { overflow-wrap: anywhere; }
+.deepcut-table-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.deepcut-table-bar i { display: block; height: 100%; background: var(--accent); }
+.deepcut-table-pts { text-align: right; font-family: var(--mono); font-size: 13px; }
+
+/* end card extras */
+.deepcut-end-total { font-size: 20px; font-weight: 800; color: var(--ink-2); }
+.deepcut-end-total b { font-size: 44px; font-weight: 900; color: var(--accent); }
+.deepcut-end-glyphs { font-size: 26px; letter-spacing: 2px; color: var(--accent); line-height: 1.2; }
+
+@media (max-width: 400px) {
+  .deepcut-sleeve { grid-template-columns: 1fr; }
+  .deepcut-eq { height: 96px; justify-content: space-between; }
+  .deepcut-eq-col { width: 100%; }
+  .deepcut-total b { font-size: 52px; }
+  .deepcut-score b { font-size: 56px; }
+  .deepcut-form .su-btn { padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deepcut-disc .deepcut-spin { animation: none !important; }
+  .deepcut-form.is-shaking { animation: none; }
+}

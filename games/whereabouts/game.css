@@ -1,0 +1,147 @@
+/* Whereabouts — layout: photo on top, map below; side by side on wide screens.
+ * Everything inside the page is scoped under #game; pieces that live outside it
+ * (lightbox, dialog contents) use the whereabouts- prefix. Colours come from site.css tokens.
+ */
+main#game { max-width: 640px; }
+@media (min-width: 900px) { main#game { max-width: 1180px; } }
+
+#game p { margin: 0; }
+
+/* ----- round chips + running total ----- */
+#game .wb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; min-height: 34px; }
+#game .wb-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+#game .wb-chip {
+  appearance: none; display: inline-flex; align-items: center; min-height: 30px; padding: 3px 12px;
+  border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2);
+  font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+#game button.wb-chip { cursor: pointer; }
+#game button.wb-chip:hover { border-color: var(--ink-2); }
+#game .wb-chip.is-done { color: var(--ink); }
+#game .wb-chip.is-current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--ink); }
+#game .wb-total { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#game .wb-total b { color: var(--ink); font-size: 20px; }
+
+/* ----- stage ----- */
+#game .wb-stage { display: grid; gap: 12px; }
+#game .wb-photo, #game .wb-side { min-width: 0; }
+@media (min-width: 900px) {
+  #game .wb-stage { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+}
+
+/* ----- photo ----- */
+#game .wb-photo-btn {
+  appearance: none; display: block; position: relative; width: 100%; padding: 0; aspect-ratio: 3 / 2;
+  max-height: 46vh; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  background: var(--surface-2); cursor: zoom-in; box-shadow: var(--shadow);
+}
+@media (min-width: 900px) { #game .wb-photo-btn { max-height: none; } }
+#game .wb-img { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .2s; }
+#game .wb-photo-btn.is-loading .wb-img { opacity: 0; }
+#game .wb-photo-btn.is-loading { animation: wb-pulse 1.2s ease-in-out infinite alternate; }
+#game .wb-photo-btn.is-broken .wb-img { visibility: hidden; }
+#game .wb-photo-btn.is-broken::after {
+  content: 'This photo could not be loaded.'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--ink-2); font-weight: 700;
+}
+@keyframes wb-pulse { from { background: var(--surface-2); } to { background: var(--line); } }
+#game .wb-enlarge {
+  position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  font-size: 15px; line-height: 1; opacity: .9;
+}
+#game .wb-credit { margin: 6px 2px 0; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; min-height: 17px; }
+
+/* ----- map ----- */
+#game .wb-map {
+  position: relative; height: clamp(210px, 60vw, 350px); overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); box-shadow: var(--shadow);
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair;
+}
+@media (min-width: 900px) { #game .wb-map { height: clamp(320px, 52vh, 460px); } }
+#game .wb-map.is-revealed { cursor: grab; }
+#game .wb-map.is-dragging { cursor: grabbing; }
+#game .wb-map:focus-visible { outline-offset: 0; }
+#game .wb-map-base, #game .wb-map-over { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#game .wb-map-over { pointer-events: none; overflow: hidden; }
+#game .wb-sea { fill: color-mix(in srgb, var(--good) 16%, var(--surface-2)); }
+#game .wb-land path {
+  fill: var(--surface); stroke: color-mix(in srgb, var(--ink) 48%, transparent); stroke-width: .7px;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+#game .wb-grat {
+  fill: none; stroke: color-mix(in srgb, var(--ink) 11%, transparent); stroke-width: 1px;
+  vector-effect: non-scaling-stroke; pointer-events: none;
+}
+#game .wb-line { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 6; }
+#game .wb-pin { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+#game .wb-pin path { fill: var(--accent); stroke: var(--on-color); stroke-width: 1.5; }
+#game .wb-pin circle { fill: var(--on-color); }
+#game .wb-truth-ring { fill: color-mix(in srgb, var(--good) 28%, transparent); stroke: var(--good); stroke-width: 2; }
+#game .wb-truth-dot { fill: var(--good); stroke: var(--on-color); stroke-width: 1.5; }
+#game .wb-truth.wb-pop .wb-truth-ring { transform-box: fill-box; transform-origin: center; animation: wb-ring .8s ease-out; }
+@keyframes wb-ring { from { transform: scale(3.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#game .wb-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; }
+#game .wb-zoom .su-icon-btn { font-size: 18px; line-height: 1; box-shadow: var(--shadow); }
+
+/* ----- panel under the map ----- */
+#game .wb-panel {
+  display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; min-height: 88px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+#game .wb-panel-text { flex: 1; min-width: 0; }
+#game .wb-panel .su-btn { flex: none; }
+@media (max-width: 430px) {
+  #game .wb-panel { flex-direction: column; align-items: stretch; }
+}
+#game .wb-prompt { font-weight: 700; }
+#game .wb-readout { margin-top: 2px; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+#game .wb-headline { display: flex; align-items: baseline; gap: 6px; font-size: 15px; color: var(--ink-2); }
+#game .wb-headline b:first-child { font-size: 22px; color: var(--ink); }
+#game .wb-pts { margin-left: auto; font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+#game .wb-bar { height: 8px; margin: 6px 0; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+#game .wb-bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+#game .wb-place { font-size: 15px; }
+#game .wb-place span { color: var(--ink-2); }
+
+/* ----- summary (finished day) ----- */
+#game .wb-summary { display: none; margin-top: 22px; text-align: center; }
+#game.is-finished .wb-summary { display: block; }
+#game .wb-summary h2 { font-size: 24px; }
+#game .wb-summary-total { margin-top: 4px; color: var(--ink-2); }
+#game .wb-summary-total b { font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
+#game .wb-rows { display: grid; gap: 8px; margin: 14px auto 16px; max-width: 640px; }
+#game .wb-row {
+  appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; text-align: left;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer;
+}
+#game .wb-row:hover { border-color: var(--ink-2); }
+#game .wb-row.is-current { border-color: var(--accent); }
+#game .wb-thumb { flex: none; width: 66px; height: 46px; object-fit: cover; border-radius: 8px; background: var(--surface-2); }
+#game .wb-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#game .wb-row-sub { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+#game .wb-row-pts { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+#game .wb-row-pts span { font-size: 10px; letter-spacing: 1px; color: var(--accent); }
+#game .wb-summary .su-countdown { margin-top: 14px; }
+
+/* ----- outside #game: lightbox and dialog contents ----- */
+.whereabouts-lightbox {
+  position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 8px;
+  background: rgba(10, 12, 18, .93); cursor: zoom-out;
+}
+.whereabouts-lightbox img { display: block; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); object-fit: contain; border-radius: 6px; }
+.whereabouts-lightbox-x { position: fixed; top: 12px; right: 12px; }
+
+.whereabouts-end-total { color: var(--ink-2); }
+.whereabouts-end-total b { font-size: 36px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.whereabouts-end-list { list-style: none; margin: 8px 0 12px; padding: 0; text-align: left; }
+.whereabouts-end-list li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.whereabouts-end-meter { flex: none; color: var(--accent); font-size: 11px; letter-spacing: 1px; }
+.whereabouts-end-place { flex: 1; min-width: 0; font-weight: 700; }
+.whereabouts-end-pts { flex: none; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.whereabouts-credits { max-height: 60vh; overflow-y: auto; font-size: 13px; overflow-wrap: anywhere; }
+.whereabouts-credits h3 { font-size: 14px; margin: 10px 0 6px; }
+.whereabouts-credits h3:first-child { margin-top: 0; }
+.whereabouts-credits ul { margin: 0 0 8px; padding-left: 18px; }
+.whereabouts-credits li { margin-bottom: 5px; }

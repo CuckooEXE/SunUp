@@ -1,0 +1,156 @@
+/* To Scale. Colours come from the site tokens; every class is prefixed toscale-. */
+#game {
+  display: flex; flex-direction: column; gap: 12px;
+  --toscale-grid: color-mix(in srgb, var(--ink) 14%, transparent);
+  --toscale-grid-fine: color-mix(in srgb, var(--ink) 6%, transparent);
+  --toscale-far: color-mix(in srgb, var(--near) 45%, var(--bad));
+}
+#game [hidden] { display: none !important; }
+
+/* ----- round strip ----- */
+.toscale-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; font-size: 15px; }
+.toscale-pips { display: flex; gap: 5px; }
+.toscale-pip { width: 20px; height: 8px; border-radius: 4px; background: var(--line); }
+.toscale-pip.is-now { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+.toscale-pip.is-good { background: var(--good); }
+.toscale-pip.is-near { background: var(--near); }
+.toscale-pip.is-far { background: var(--toscale-far); }
+.toscale-pip.is-miss { background: var(--bad); }
+.toscale-round { color: var(--ink-2); }
+.toscale-score { font-variant-numeric: tabular-nums; }
+
+/* ----- stage ----- */
+.toscale-stage {
+  position: relative; height: clamp(220px, 40vh, 380px); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  -webkit-user-select: none; user-select: none;
+}
+.toscale-grid {
+  position: absolute; left: 0; right: 0; top: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to top, var(--toscale-grid) 1px, transparent 1px),
+    linear-gradient(to right, var(--toscale-grid) 1px, transparent 1px);
+  background-position: center bottom;
+}
+.toscale-grid-fine {
+  background-image:
+    linear-gradient(to top, var(--toscale-grid-fine) 1px, transparent 1px),
+    linear-gradient(to right, var(--toscale-grid-fine) 1px, transparent 1px);
+  transition: opacity .2s;
+}
+.toscale-ground {
+  position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none;
+  background: var(--surface-2); border-top: 2px solid var(--ink-2);
+}
+
+.toscale-fig {
+  position: absolute; background: var(--ink);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+}
+.toscale-tgt { background: var(--accent); cursor: grab; touch-action: none; }
+.toscale-ghost { background: var(--ink); opacity: .3; pointer-events: none; }
+.toscale-stage.is-locked .toscale-tgt { cursor: default; }
+/* Carried off its home spot: let the reference show through wherever the two overlap. */
+.toscale-stage.is-moved .toscale-tgt { opacity: .78; }
+.toscale-stage.is-dragging .toscale-tgt { cursor: grabbing; }
+
+/* Fallback when a silhouette cannot be made on a canvas: the emoji itself, blacked out, or the shape inline. */
+.toscale-fig.toscale-plain { background: transparent; color: var(--ink); display: grid; place-items: center; line-height: 1; white-space: nowrap; }
+.toscale-tgt.toscale-plain { color: var(--accent); }
+.toscale-plain span { filter: brightness(0); }
+.toscale-plain svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+@media (prefers-color-scheme: dark) { .toscale-plain span { filter: brightness(0) invert(1); } }
+
+.toscale-rule { position: absolute; border: 0 solid var(--ink-2); pointer-events: none; }
+.toscale-rule.is-tall { border-width: 2px 0 2px 2px; }
+.toscale-rule:not(.is-tall) { border-width: 0 2px 2px 2px; }
+.toscale-rule-tgt { border-color: var(--accent); }
+
+.toscale-grip {
+  position: absolute; width: 26px; height: 26px; margin: 0 0 -13px -13px; border-radius: 50%;
+  background: var(--surface); border: 3px solid var(--accent); box-shadow: var(--shadow);
+  cursor: nesw-resize; touch-action: none;
+}
+.toscale-grip::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; }   /* a finger-sized target */
+.toscale-grip::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--accent); }
+
+.toscale-stage.is-smooth .toscale-fig,
+.toscale-stage.is-smooth .toscale-rule,
+.toscale-stage.is-smooth .toscale-grip { transition: left .16s, bottom .16s, width .16s, height .16s; }
+.toscale-stage.is-smooth .toscale-grid { transition: background-size .16s, opacity .2s; }
+.toscale-stage.is-reveal .toscale-fig,
+.toscale-stage.is-reveal .toscale-rule { transition: left .75s, bottom .75s, width .75s, height .75s; transition-timing-function: cubic-bezier(.2, .8, .2, 1); }
+.toscale-stage.is-reveal .toscale-grid { transition: background-size .75s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+.toscale-stage.is-smooth .toscale-ghost,
+.toscale-stage.is-reveal .toscale-ghost { transition: none; }   /* the guess marker appears in place */
+
+/* ----- captions ----- */
+.toscale-caps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.toscale-cap { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-left: 10px; border-left: 4px solid var(--ink); }
+.toscale-cap-tgt { border-left-color: var(--accent); }
+.toscale-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.toscale-cap b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.toscale-meas { font-size: 13px; color: var(--ink-2); }
+
+/* ----- controls ----- */
+.toscale-controls { display: flex; align-items: center; gap: 10px; }
+.toscale-slider { flex: 1; min-width: 0; height: 36px; margin: 0; accent-color: var(--accent); }
+.toscale-step { flex: none; font-size: 20px; line-height: 1; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.toscale-step:disabled { opacity: .45; cursor: not-allowed; }
+.toscale-actions { display: flex; justify-content: center; }
+.toscale-action { min-width: 190px; }
+
+/* ----- reveal ----- */
+.toscale-reveal {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.toscale-points {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 70px; height: 70px; border-radius: 50%; background: var(--bad); color: var(--on-color); line-height: 1;
+}
+.toscale-points b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.toscale-points span { font-size: 10px; font-weight: 700; margin-top: 3px; opacity: .9; }
+.toscale-points.is-good { background: var(--good); }
+.toscale-points.is-near { background: var(--near); }
+.toscale-points.is-far { background: var(--toscale-far); }
+.toscale-facts { min-width: 0; }
+.toscale-facts p { margin: 0 0 3px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.toscale-facts .toscale-verdict { font-size: 17px; font-weight: 800; }
+.toscale-facts .toscale-note { color: var(--ink-2); font-size: 12.5px; margin: 5px 0 0; }
+
+/* ----- summary ----- */
+.toscale-summary { display: flex; flex-direction: column; gap: 12px; }
+.toscale-summary h2 { text-align: center; font-size: 18px; color: var(--ink-2); }
+.toscale-total { margin: 0; text-align: center; font-size: 20px; color: var(--ink-2); }
+.toscale-total b { font-size: 46px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+.toscale-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.toscale-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+  padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.toscale-row-n { width: 22px; text-align: center; font-weight: 800; color: var(--ink-2); }
+.toscale-row-main { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.toscale-row-main b { font-size: 15px; line-height: 1.25; }
+.toscale-row-main span { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
+.toscale-pill {
+  min-width: 46px; padding: 6px 8px; border-radius: 999px; text-align: center; font-weight: 800;
+  background: var(--bad); color: var(--on-color); font-variant-numeric: tabular-nums;
+}
+.toscale-pill.is-good { background: var(--good); }
+.toscale-pill.is-near { background: var(--near); }
+.toscale-pill.is-far { background: var(--toscale-far); }
+
+/* ----- end card ----- */
+.toscale-end-total { font-size: 18px; color: var(--ink-2); margin: 0 0 4px; }
+.toscale-end-total b { font-size: 40px; font-weight: 900; color: var(--ink); }
+.toscale-end-marks { font-size: 20px; letter-spacing: 1px; margin: 0; }
+
+@media (max-width: 400px) {
+  .toscale-top { font-size: 14px; }
+  .toscale-pip { width: 16px; }
+  .toscale-reveal { gap: 10px; padding: 10px; }
+  .toscale-points { width: 60px; height: 60px; }
+  .toscale-points b { font-size: 22px; }
+}

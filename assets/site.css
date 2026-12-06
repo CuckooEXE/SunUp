@@ -1,0 +1,138 @@
+/* Sunup — shared look for the landing page and every game.
+ * Games add their own game.css on top and should only use these tokens for colour.
+ */
+:root {
+  --bg: #fbf7ef;
+  --surface: #ffffff;
+  --surface-2: #f2ecdf;
+  --ink: #1d2433;
+  --ink-2: #5b6474;
+  --line: #ded6c6;
+  --sun: #f2a90f;
+  --accent: #f2a90f;          /* set per game by Sunup.shell() */
+  --good: #1f9d8b;            /* right / in place */
+  --near: #e3a008;            /* close / misplaced */
+  --miss: #7b8494;            /* wrong / absent */
+  --bad: #d0453f;
+  --on-color: #ffffff;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(29, 36, 51, .06), 0 6px 20px rgba(29, 36, 51, .08);
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141821;
+    --surface: #1d2330;
+    --surface-2: #262d3c;
+    --ink: #eef1f6;
+    --ink-2: #a3acbb;
+    --line: #343c4d;
+    --miss: #4a5365;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .35);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.45 var(--font);
+  display: flex; flex-direction: column;
+}
+h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -.01em; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+main { width: 100%; max-width: 640px; margin: 0 auto; padding: 16px; flex: 1; }
+
+/* ----- header bar (built by Sunup.shell) ----- */
+.su-bar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
+  border-top: 4px solid var(--accent);
+}
+.su-home { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; justify-self: start; }
+/* The mark: a sun coming up over a flat horizon. Sized by font-size; everything inside is in em.
+   The box clips at its bottom edge, which is the horizon, so only the risen part of the sun and
+   its halo show. */
+.su-sun {
+  position: relative; display: inline-block; flex: none; overflow: hidden;
+  font-size: 22px; width: 1.3em; height: .74em;
+}
+.su-sun::before {            /* the disc and its halo */
+  content: ""; position: absolute; left: calc(50% - .28em); bottom: -.14em;
+  width: .56em; height: .56em; border-radius: 50%; background: var(--sun);
+  box-shadow: 0 0 0 .1em color-mix(in srgb, var(--sun) 34%, transparent),
+              0 0 0 .19em color-mix(in srgb, var(--sun) 13%, transparent);
+  animation: su-halo 4.5s ease-in-out infinite;
+}
+.su-sun::after {             /* the horizon */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: max(1.5px, .04em); border-radius: 1em; background: var(--ink);
+}
+@keyframes su-halo {
+  0%, 100% { box-shadow: 0 0 0 .1em color-mix(in srgb, var(--sun) 34%, transparent),
+                         0 0 0 .19em color-mix(in srgb, var(--sun) 13%, transparent); }
+  50%      { box-shadow: 0 0 0 .135em color-mix(in srgb, var(--sun) 28%, transparent),
+                         0 0 0 .25em color-mix(in srgb, var(--sun) 9%, transparent); }
+}
+.su-title { text-align: center; }
+.su-title h1 { font-size: 20px; font-weight: 800; }
+.su-sub { font-size: 12px; color: var(--ink-2); }
+.su-actions { justify-self: end; display: flex; gap: 6px; }
+@media (max-width: 420px) { .su-home-text { display: none; } }
+
+/* ----- buttons ----- */
+.su-btn {
+  appearance: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 9px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; min-height: 40px;
+}
+.su-btn:hover { border-color: var(--ink-2); }
+.su-btn:disabled { opacity: .45; cursor: not-allowed; }
+.su-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-color); }
+.su-btn-primary:hover { filter: brightness(1.06); border-color: var(--accent); }
+.su-icon-btn {
+  appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line);
+  background: var(--surface); font-weight: 800; cursor: pointer; display: inline-grid; place-items: center;
+}
+.su-icon-btn:hover { border-color: var(--ink-2); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+
+/* ----- cards, toasts, modal ----- */
+.su-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+.su-toasts { position: fixed; top: 76px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 60; }
+.su-toast { background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 700; box-shadow: var(--shadow); transition: opacity .25s; }
+.su-toast.out { opacity: 0; }
+.su-overlay { position: fixed; inset: 0; background: rgba(15, 18, 26, .55); display: grid; place-items: center; padding: 16px; z-index: 50; overflow-y: auto; }
+.su-modal { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); width: 100%; max-width: 440px; padding: 18px 20px 20px; border-top: 5px solid var(--accent); }
+.su-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.su-modal-head h2 { font-size: 20px; }
+.su-modal-body { color: var(--ink); }
+.su-modal-body p { margin: 0 0 10px; }
+.su-modal-body ul { margin: 0 0 10px; padding-left: 20px; }
+.su-modal-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.su-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; text-align: center; }
+.su-stat { background: var(--surface-2); border-radius: 10px; padding: 10px 4px; }
+.su-stat b { display: block; font-size: 22px; }
+.su-stat span { font-size: 12px; color: var(--ink-2); }
+.su-countdown { text-align: center; color: var(--ink-2); }
+.su-countdown b { font-family: var(--mono); color: var(--ink); }
+.su-end-custom { text-align: center; }
+.su-rollover { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 999px; padding: 8px 8px 8px 18px; display: flex; align-items: center; gap: 10px; z-index: 40; font-weight: 700; white-space: nowrap; }
+.su-error { margin: 24px auto; max-width: 440px; padding: 16px; border: 1.5px solid var(--bad); border-radius: var(--radius); color: var(--bad); background: var(--surface); }
+.su-muted { color: var(--ink-2); }
+.su-credit { font-size: 13px; font-style: italic; margin-top: 12px !important; }
+.su-center { text-align: center; }
+.su-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .su-sun::before { animation: none; }
+}
+
+/* ----- results history (stats dialog + history page) ----- */
+.su-h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 14px 0 8px; }
+.su-recent { display: flex; flex-direction: column; gap: 4px; }
+.su-recent-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 8px; background: var(--surface-2); text-decoration: none; font-size: 14px; border-left: 4px solid var(--miss); }
+.su-recent-row.won { border-left-color: var(--good); }
+.su-recent-row:hover { filter: brightness(.97); }

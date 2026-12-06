@@ -1,0 +1,51 @@
+{"domain": "anatomy", "prompts": [
+{"id": "carpal-bones", "q": "Name one of the eight carpal bones of the wrist", "a": [
+ ["Scaphoid", 10, "navicular"], ["Lunate", 30], ["Pisiform", 40], ["Capitate", 52], ["Hamate", 60], ["Trapezium", 68],
+ ["Triquetrum", 80, "triquetral", "triangular"], ["Trapezoid", 92]]},
+{"id": "cranial-nerves", "q": "Name one of the twelve cranial nerves", "a": [
+ ["Optic", 6, "optic nerve"], ["Vagus", 12, "vagus nerve", "vagal"], ["Olfactory", 20, "olfactory nerve"],
+ ["Facial", 30, "facial nerve"], ["Trigeminal", 38, "trigeminal nerve"], ["Vestibulocochlear", 50, "auditory", "acoustic", "auditory nerve", "vestibulocochlear nerve", "cochlear"],
+ ["Oculomotor", 58, "oculomotor nerve"], ["Hypoglossal", 68, "hypoglossal nerve"], ["Glossopharyngeal", 76, "glossopharyngeal nerve"],
+ ["Trochlear", 84, "trochlear nerve"], ["Accessory", 90, "spinal accessory", "accessory nerve", "spinal accessory nerve"],
+ ["Abducens", 95, "abducent", "abducens nerve"]]},
+{"id": "leg-bones", "q": "Name a bone found in the human leg or foot", "a": [
+ ["Femur", 4, "thigh bone", "thighbone"], ["Tibia", 10, "shin bone", "shinbone"], ["Fibula", 18, "calf bone"],
+ ["Patella", 26, "kneecap", "knee cap"], ["Metatarsals", 46, "metatarsal"], ["Phalanges", 54, "phalanx", "toe bones", "phalange"],
+ ["Calcaneus", 64, "heel bone", "calcaneum"], ["Talus", 72, "ankle bone", "astragalus"], ["Tarsals", 76, "tarsal"],
+ ["Cuboid", 88], ["Navicular", 92], ["Cuneiforms", 96, "cuneiform", "medial cuneiform", "intermediate cuneiform", "lateral cuneiform"]]},
+{"id": "digestive-organs", "q": "Name an organ of the human digestive system", "a": [
+ ["Stomach", 3], ["Small intestine", 10, "small bowel", "intestine", "intestines"], ["Large intestine", 16, "colon", "large bowel", "bowel"],
+ ["Liver", 20], ["Oesophagus", 26, "esophagus", "gullet", "food pipe"], ["Pancreas", 34], ["Mouth", 42, "oral cavity"],
+ ["Gallbladder", 48, "gall bladder"], ["Rectum", 56], ["Duodenum", 64], ["Anus", 68], ["Appendix", 72],
+ ["Salivary glands", 78, "salivary gland"], ["Pharynx", 84, "throat"], ["Ileum", 88], ["Jejunum", 92], ["Caecum", 96, "cecum"]]},
+{"id": "vitamins", "q": "Name one of the thirteen vitamins (letter or chemical name)", "a": [
+ ["Vitamin C", 4, "c", "ascorbic acid"], ["Vitamin D", 8, "d", "calciferol", "cholecalciferol", "d3", "vitamin d3"],
+ ["Vitamin A", 14, "a", "retinol"], ["Vitamin B12", 20, "b12", "cobalamin", "cyanocobalamin"], ["Vitamin E", 26, "e", "tocopherol"],
+ ["Vitamin K", 34, "k", "phylloquinone"], ["Vitamin B6", 50, "b6", "pyridoxine"], ["Vitamin B9", 58, "b9", "folate", "folic acid"],
+ ["Vitamin B1", 64, "b1", "thiamine", "thiamin"], ["Vitamin B2", 72, "b2", "riboflavin"], ["Vitamin B3", 76, "b3", "niacin", "nicotinic acid"],
+ ["Vitamin B7", 84, "b7", "biotin", "vitamin h"], ["Vitamin B5", 94, "b5", "pantothenic acid"]]},
+{"id": "heart-parts", "q": "Name one of the four chambers or four valves of the human heart", "a": [
+ ["Left ventricle", 8, "ventricle"], ["Right atrium", 14, "atrium", "right auricle"], ["Right ventricle", 22],
+ ["Left atrium", 28, "left auricle"], ["Aortic valve", 50, "aortic"], ["Mitral valve", 60, "mitral", "bicuspid valve", "bicuspid"],
+ ["Tricuspid valve", 76, "tricuspid"], ["Pulmonary valve", 88, "pulmonary", "pulmonic valve", "pulmonic"]]},
+{"id": "endocrine-glands", "q": "Name a gland or organ of the human endocrine system", "a": [
+ ["Thyroid", 5, "thyroid gland"], ["Pituitary", 12, "pituitary gland", "hypophysis"], ["Adrenal", 18, "adrenal gland", "adrenal glands", "adrenals", "suprarenal"],
+ ["Pancreas", 28, "islets of langerhans"], ["Ovaries", 40, "ovary"], ["Testes", 46, "testicles", "testis", "testicle"],
+ ["Hypothalamus", 56], ["Pineal", 66, "pineal gland"], ["Parathyroid", 78, "parathyroid gland", "parathyroid glands", "parathyroids"],
+ ["Thymus", 90, "thymus gland"]]},
+{"id": "essential-amino-acids", "q": "Name one of the nine essential amino acids", "a": [
+ ["Tryptophan", 10], ["Lysine", 16], ["Leucine", 30], ["Valine", 46], ["Phenylalanine", 54], ["Methionine", 62],
+ ["Isoleucine", 70], ["Histidine", 80], ["Threonine", 90]]},
+{"id": "organ-systems", "q": "Name one of the organ systems of the human body", "a": [
+ ["Digestive", 5, "digestive system", "gastrointestinal"], ["Nervous", 8, "nervous system"], ["Respiratory", 12, "respiratory system"],
+ ["Circulatory", 14, "cardiovascular", "circulatory system", "cardiovascular system"], ["Skeletal", 24, "skeletal system", "skeleton"],
+ ["Muscular", 30, "muscular system", "musculoskeletal"], ["Reproductive", 38, "reproductive system"], ["Immune", 44, "immune system"],
+ ["Endocrine", 54, "endocrine system", "hormonal"], ["Lymphatic", 66, "lymphatic system", "lymph"],
+ ["Urinary", 74, "urinary system", "renal", "excretory", "excretory system", "renal system"],
+ ["Integumentary", 92, "integumentary system", "skin"]]},
+{"id": "eye-parts", "q": "Name a part of the human eye", "a": [
+ ["Pupil", 5], ["Iris", 8], ["Retina", 12], ["Cornea", 16], ["Lens", 20], ["Optic nerve", 36], ["Eyelid", 40, "eyelids", "lid"],
+ ["Sclera", 54, "white of the eye", "white"], ["Macula", 66], ["Vitreous humour", 72, "vitreous humor", "vitreous", "vitreous body"],
+ ["Conjunctiva", 76], ["Tear duct", 80, "lacrimal gland", "tear gland", "lacrimal duct"], ["Fovea", 84], ["Aqueous humour", 88, "aqueous humor", "aqueous"],
+ ["Choroid", 92], ["Ciliary body", 95, "ciliary muscle"], ["Optic disc", 97, "blind spot", "optic disk"]]}
+]}

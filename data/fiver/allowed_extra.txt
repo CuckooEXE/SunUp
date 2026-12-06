@@ -1,0 +1,10 @@
+# Extra accepted guesses that the dictionary sources miss. Add freely.
+boxes foxes mixes fixes taxes waxes faxes sexes vexes hexes axles
+using doing going being lying dying tying vying eying
+# Newer everyday words
+cyber blogs vlogs emoji emote memes wikis login logon inbox email spams
+bytes pixel codec modem nerdy geeky ninja pings tweet retro promo combo intro outro
+vegan detox latte mocha ramen sushi tacos salsa pesto kebab bagel wraps
+yikes yucky yummy oopsy whoop dunno gonna gotta wanna kinda sorta
+admin hacks patch debug macro regex mutex async stdin ascii
+selfy vibes vaped vapes bling emcee hippo rhino gecko
