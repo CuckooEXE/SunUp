@@ -122,15 +122,20 @@
       tabs.appendChild(b);
       return b;
     });
-    var radixBtn = h('button', { class: 'opcode-radix', type: 'button', onclick: function () {
-      radix = radix === 'hex' ? 'dec' : 'hex';
-      Sunup.set(SLUG + ':radix', radix);
-      paint();
-    } });
+    // Decimal or hexadecimal: a two-way switch at the top of the registers, like the one over the memory.
+    var radixTabs = [['dec', 'Dec'], ['hex', 'Hex']].map(function (v) {
+      return h('button', { class: 'opcode-memtab opcode-radixtab', type: 'button', 'data-radix': v[0], text: v[1], onclick: function () {
+        radix = v[0];
+        Sunup.set(SLUG + ':radix', radix);
+        paint();
+      } });
+    });
+    var regHead = h('div', { class: 'opcode-mem-head opcode-reg-head' },
+      h('div', { class: 'opcode-mem-title', text: 'Registers' }),
+      h('div', { class: 'opcode-memtabs opcode-radix', role: 'group', 'aria-label': 'Show numbers in decimal or hexadecimal' }, radixTabs));
     var tbody = h('tbody');
-    // The decimal/hex switch sits in the table's empty corner, which leaves the tabs a row to themselves.
     var table = h('table', { class: 'opcode-table' },
-      h('thead', null, h('tr', null, h('th', { scope: 'col' }, radixBtn), h('th', { scope: 'col', text: 'Start' }), h('th', { scope: 'col', text: 'Result' }), h('th', { scope: 'col', text: 'Target' }))),
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }), h('th', { scope: 'col', text: 'Start' }), h('th', { scope: 'col', text: 'Result' }), h('th', { scope: 'col', text: 'Target' }))),
       tbody);
     // Memory is one hex dump of its first 256 bytes, as the last run left them. Two more views of
     // the same dump show how it started and what the puzzle wants.
@@ -146,7 +151,7 @@
         h('div', { class: 'opcode-memtabs', role: 'group', 'aria-label': 'Which memory to show' }, memTabs)),
       memRows);
     var runNote = h('div', { class: 'opcode-runnote', 'aria-live': 'polite' });
-    var state = h('section', { class: 'opcode-state su-card' }, tabs, table, memBox, runNote);
+    var state = h('section', { class: 'opcode-state su-card' }, tabs, regHead, table, memBox, runNote);
 
     /* ----- actions ----- */
     var submitBtn = h('button', { class: 'su-btn su-btn-primary opcode-submit', type: 'button', text: 'Submit', disabled: true, onclick: askSubmit });
@@ -319,8 +324,11 @@
         b.setAttribute('aria-selected', i === active ? 'true' : 'false');
         b.setAttribute('aria-label', 'Test ' + (i + 1) + (mark ? (res.pass ? ', passes' : ', fails') : ''));
       });
-      radixBtn.textContent = radix === 'hex' ? 'Hex' : 'Dec';
-      radixBtn.setAttribute('aria-label', 'Numbers shown in ' + (radix === 'hex' ? 'hexadecimal' : 'decimal') + '. Switch.');
+      radixTabs.forEach(function (b) {
+        var on = b.getAttribute('data-radix') === radix;
+        b.className = 'opcode-memtab opcode-radixtab' + (on ? ' on' : '');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
     }
     function paintGutter() {
       var lines = last ? last.asm.lines : [], was = (ran || '').split('\n');

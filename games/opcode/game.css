@@ -62,12 +62,6 @@
 .opcode-tab.on { border-color: var(--ink); color: var(--ink); }
 .opcode-tab.pass { color: var(--good); }
 .opcode-tab.fail { color: var(--bad); }
-.opcode-radix {
-  appearance: none; cursor: pointer; min-height: 28px; padding: 3px 9px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-  font: 700 11px/1.3 var(--font); text-transform: uppercase; letter-spacing: .06em;
-}
-.opcode-radix:hover { border-color: var(--ink-2); }
 
 .opcode-table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 13px/1.3 var(--mono); }
 .opcode-table thead th {

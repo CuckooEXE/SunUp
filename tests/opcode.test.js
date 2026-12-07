@@ -334,7 +334,7 @@ T.suite('opcode', function () {
     t.match(status(page), /^16 bytes · \d+ cycles · both tests pass \(10 over par\)$/);
     t.eq(dump(page, 'result', 8).marks, ['good changed', 'good', 'good', 'good', 'good changed', 'good', 'good', 'good']);
     ['mem', '-', 'dword ptr'].forEach(function (label) { t.ok(page.byText(label, '.opcode-chips'), 'a ' + label + ' button'); });
-    page.click('.opcode-radix');
+    page.click('.opcode-radixtab[data-radix="hex"]');
     t.eq(table(page).esi, ['4A7C3000', '4A7C3000', '—']);
     t.eq(dump(page, 'start', 8), ['4A7C3000 01 00 00 00 02 00 00 00 ........'], 'the dump is hexadecimal either way');
     await write(page, p.solution);
@@ -446,14 +446,21 @@ T.suite('opcode', function () {
     var page = await open(t);
     await write(page, 'xchg eax, ebx\nlea eax, [ebx+ebx*2]');
     openTab(page, 3);
-    t.eq(page.text('.opcode-radix'), 'Dec');
+    t.eq(page.texts('.opcode-reg-head .opcode-radixtab'), ['Dec', 'Hex'], 'the switch sits at the top of the registers');
+    t.eq(page.text('.opcode-reg-head .opcode-mem-title'), 'Registers');
+    t.eq(page.text('.opcode-radixtab.on'), 'Dec');
     t.eq(table(page).eax, ['-4', '-12', '-12']);
-    page.click('.opcode-radix');
-    t.eq(page.text('.opcode-radix'), 'Hex');
-    t.eq(table(page).eax, ['FFFFFFFC', 'FFFFFFF4', 'FFFFFFF4']);
+    page.click('.opcode-radixtab[data-radix="hex"]');
+    t.eq(page.text('.opcode-radixtab.on'), 'Hex');
+    t.eq(table(page).eax, ['FFFFFFFC', 'FFFFFFF4', 'FFFFFFF4'], 'eight digits, padded');
     t.eq(t.store.get('opcode:radix'), 'hex');
     page = await open(t);
+    t.eq(page.text('.opcode-radixtab.on'), 'Hex');
     t.eq(table(page).eax, ['00000007', '00000015', '00000015']);
+    page.click('.opcode-radixtab[data-radix="dec"]');
+    t.eq(page.text('.opcode-radixtab.on'), 'Dec');
+    t.eq(table(page).eax, ['7', '21', '21']);
+    t.eq(t.store.get('opcode:radix'), 'dec');
   });
 
   T.test('the quick-insert buttons type at the caret', async function (t) {
@@ -568,7 +575,7 @@ T.suite('opcode', function () {
     try {
       var page = await open(t, STACK);
       await write(page, 'pop eax\npop ebx\npush eax\npush ebx');
-      page.click('.opcode-radix');
+      page.click('.opcode-radixtab[data-radix="hex"]');
       var doc = page.doc.documentElement;
       t.ok(doc.scrollWidth <= doc.clientWidth, 'page is ' + doc.scrollWidth + 'px wide in a ' + doc.clientWidth + 'px window');
       page.$$('.opcode-table td, .opcode-table th').forEach(function (c) {
@@ -585,7 +592,7 @@ T.suite('opcode', function () {
       t.ok(page.doc.documentElement.scrollWidth <= page.doc.documentElement.clientWidth, 'five tabs do not widen the page');
       // A memory puzzle fits too: the dump breaks its sixteen bytes into rows of eight.
       page = await open(t, SIXTEEN);
-      page.click('.opcode-radix');                    // back to decimal: "mem+16" is the widest value
+      page.click('.opcode-radixtab[data-radix="dec"]');    // back to decimal: "mem+16" is the widest value
       await write(page, 'again: add eax, [esi+ecx*4-4]\nloop again');
       t.ok(page.doc.documentElement.scrollWidth <= page.doc.documentElement.clientWidth, 'a memory puzzle does not widen the page');
       page.$$('.opcode-table td, .opcode-table tbody th').forEach(function (c) {
