@@ -144,6 +144,157 @@ class OutlineBuilder(Folder):
             outline.build(self.data, self.out)
 
 
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+
+
+class OutlineBonus(Folder):
+    """The bonus rounds' facts, flags and maps (data/outline/facts.json, flags/, atlas.json)."""
+
+    write = OutlineBuilder.write
+
+    ROWS = [{"code": "aa", "name": "Aye", "lat": 1, "lon": 2, "daily": True, "alt": ["A"]},
+            {"code": "bb", "name": "Bee", "lat": 3, "lon": 4, "daily": True}]
+
+    def facts(self, **changes):
+        rows = [
+            {"code": "aa", "name": "Upstream Aye", "alt": ["Old"], "capital": ["Ayeville"], "borders": ["bb"], "area": 10,
+             "pin": {"name": "Ayeville", "lat": 1.5, "lon": 2.5}, "languages": ["Ayeish"],
+             "currencies": [{"code": "AYE", "name": "Aye dollar"}], "population": {"value": 5, "year": 2025},
+             "gdp": {"value": 7, "year": 2024}, "cities": [["Ayeville", 9], ["Bee Town", 3]], "flag": True, "flagTwins": ["bb"]},
+            {"code": "bb", "name": "Bee", "borders": ["aa"], "flag": True, "flagTwins": ["aa"]},
+            {"code": "cc", "name": "Sea", "flag": False},
+        ]
+        rows[0].update(changes)
+        return {"sources": {"countries": "a test"}, "countries": rows}
+
+    def put(self, facts, flags=("aa", "bb"), atlas=None):
+        self.write(self.ROWS, {"aa": SVG, "bb": SVG})
+        (self.data / "facts.json").write_text(json.dumps(facts), encoding="utf-8")
+        (self.data / "flags").mkdir(exist_ok=True)
+        for code in flags:
+            (self.data / "flags" / (code + ".png")).write_bytes(PNG)
+        if atlas is not None:
+            (self.data / "atlas.json").write_text(json.dumps(atlas), encoding="utf-8")
+
+    def test_facts_flags_and_atlas_are_packed(self):
+        atlas = {"unit": 0.01,
+                 "shapes": {"aa": [[0, 0, 10, 0, 10, 5, 0, 5]], "bb": [[20, 0, 30, 0, 30, 10]], "zz": [[1, 1, 2, 2, 3, 1]]},
+                 "views": {"aa": {"main": [0, 0, 10, 5], "near": [0, 0, 30, 10], "pins": [["bb", 25, 5]]},
+                           "bb": {"main": [20, 0, 30, 10]}, "zz": {"main": [1, 1, 3, 2]}}}
+        self.put(self.facts(), atlas=atlas)
+        outline.build(self.data, self.out)
+        doc = json.loads((self.out / "facts.json").read_text(encoding="utf-8"))
+        self.assertEqual(doc["sources"], {"countries": "a test"})
+        self.assertEqual([r["code"] for r in doc["countries"]], ["aa", "bb", "cc"])
+        # The names shown and typed are the game's own; everything else is copied as it is.
+        self.assertEqual((doc["countries"][0]["name"], doc["countries"][0]["alt"]), ("Aye", ["A"]))
+        self.assertEqual(doc["countries"][0]["cities"], [["Ayeville", 9], ["Bee Town", 3]])
+        self.assertEqual(doc["countries"][2]["name"], "Sea")
+        self.assertEqual(sorted(p.name for p in (self.out / "flags").iterdir()), ["aa.png", "bb.png"])
+        self.assertEqual((self.out / "flags" / "aa.png").read_bytes(), PNG)
+        packed = json.loads((self.out / "atlas.json").read_text(encoding="utf-8"))
+        # A ring becomes its first point and then steps; countries without facts are dropped.
+        self.assertEqual(packed["shapes"], {"aa": [[0, 0, 10, 0, 0, 5, -10, 0]], "bb": [[20, 0, 10, 0, 0, 10]]})
+        self.assertEqual(sorted(packed["views"]), ["aa", "bb"])
+        self.assertEqual(packed["unit"], 0.01)
+        ring, x, y, points = packed["shapes"]["aa"][0], 0, 0, []
+        for i in range(0, len(ring), 2):
+            x, y = (ring[0], ring[1]) if i == 0 else (x + ring[i], y + ring[i + 1])
+            points.extend((x, y))
+        self.assertEqual(points, atlas["shapes"]["aa"][0])
+
+    def test_without_facts_there_are_no_bonus_files(self):
+        self.put(self.facts())
+        outline.build(self.data, self.out)
+        self.assertTrue((self.out / "facts.json").exists())
+        (self.data / "facts.json").unlink()
+        puzzles = outline.build(self.data, self.out)
+        self.assertEqual(len(puzzles), 2)
+        self.assertFalse((self.out / "facts.json").exists())
+        self.assertEqual(list((self.out / "flags").glob("*.png")), [])
+
+    def test_stale_flags_and_atlas_are_removed(self):
+        self.put(self.facts(), atlas={"unit": 0.01, "shapes": {}, "views": {}})
+        outline.build(self.data, self.out)
+        (self.data / "flags" / "bb.png").unlink()
+        (self.data / "atlas.json").unlink()
+        facts = self.facts(flagTwins=[])
+        facts["countries"][1].update(flag=False, flagTwins=[])
+        (self.data / "facts.json").write_text(json.dumps(facts), encoding="utf-8")
+        outline.build(self.data, self.out)
+        self.assertEqual(sorted(p.name for p in (self.out / "flags").iterdir()), ["aa.png"])
+        self.assertFalse((self.out / "atlas.json").exists())
+
+    def test_every_game_country_needs_a_facts_row(self):
+        facts = self.facts()
+        del facts["countries"][1]
+        facts["countries"][0].update(borders=[], flagTwins=[])
+        self.put(facts, flags=("aa",))
+        with self.assertRaisesRegex(SystemExit, "bb: no facts row"):
+            outline.build(self.data, self.out)
+
+    def test_unsound_facts_are_refused(self):
+        cases = [
+            (dict(borders=["zz"]), "borders names 'zz'"),
+            (dict(borders=["aa"]), "borders names 'aa'"),
+            (dict(borders=["bb", "cc"]), "borders cc, but cc does not border it back"),
+            (dict(flagTwins=["qq"]), "flagTwins names 'qq'"),
+            (dict(capital="Ayeville"), "capital must be a list of text"),
+            (dict(languages=["Ayeish", ""]), "languages must be a list of text"),
+            (dict(area=0), "bad area"),
+            (dict(area=True), "bad area"),
+            (dict(population={"value": 5}), "population must be"),
+            (dict(gdp={"value": -1, "year": 2024}), "gdp must be"),
+            (dict(pin={"name": "Ayeville", "lat": 91, "lon": 0}), "bad pin"),
+            (dict(currencies=[{"code": "AYE"}]), "currencies must be"),
+            (dict(cities=[["Small", 1], ["Big", 2]]), "largest first"),
+            (dict(cities=[["One", 5], ["Other", 5], ["Third", 1]]), "same size"),
+            (dict(cities=[["One", "many"]]), "cities must be"),
+            (dict(flag="yes"), "flag must be true or false"),
+            (dict(flag=False), "flag is false but flags/aa.png exists"),
+            (dict(name=" "), "missing name"),
+        ]
+        for changes, message in cases:
+            with self.subTest(changes=changes):
+                self.put(self.facts(**changes))
+                with self.assertRaisesRegex(SystemExit, message):
+                    outline.build(self.data, self.out)
+        self.assertEqual(outline.check_facts(self.facts(), {"aa": PNG, "bb": PNG}), [])
+        self.assertEqual(len(outline.check_facts(self.facts(), {"aa": PNG})), 1, "a flag the facts promise must be on disk")
+        self.assertEqual(len(outline.check_facts([], {})), 1)
+        twice = self.facts()
+        twice["countries"].append({"code": "cc", "name": "Again", "flag": False})
+        self.assertIn("bad or repeated code: 'cc'", outline.check_facts(twice, {"aa": PNG, "bb": PNG}))
+
+    def test_a_flag_file_must_be_a_png(self):
+        self.put(self.facts())
+        (self.data / "flags" / "bb.png").write_bytes(b"<svg/>")
+        with self.assertRaisesRegex(SystemExit, "flags/bb.png is not a PNG"):
+            outline.build(self.data, self.out)
+
+    def test_unsound_atlas_is_refused(self):
+        good = {"unit": 0.01, "shapes": {"aa": [[0, 0, 10, 0, 10, 5]]}, "views": {"aa": {"main": [0, 0, 10, 5]}}}
+        cases = [
+            (lambda a: a["shapes"].update(aa=[[0, 0, 1.5, 0, 1, 1]]), "whole-number points"),
+            (lambda a: a["shapes"].update(aa=[[0, 0, 1, 1]]), "whole-number points"),
+            (lambda a: a["shapes"].update(aa=[[0, 0, 1, 1, 2, 2, 3]]), "whole-number points"),
+            (lambda a: a["views"]["aa"].update(main=[10, 0, 0, 5]), "bad main box"),
+            (lambda a: a["views"]["aa"].update(near=[0, 0, 30, 10]), "near together with pins"),
+            (lambda a: a["views"]["aa"].update(near=[0, 0, 30, 10], pins=[["zz", 1, 1]]), "bad pin"),
+            (lambda a: a["views"]["aa"].update(near=[0, 0, 30, 10], pins=[["bb", 1]]), "bad pin"),
+            (lambda a: a["views"]["aa"].pop("main"), "needs main"),
+        ]
+        for change, message in cases:
+            atlas = json.loads(json.dumps(good))
+            change(atlas)
+            with self.subTest(message=message, atlas=atlas):
+                self.put(self.facts(), atlas=atlas)
+                with self.assertRaisesRegex(SystemExit, message):
+                    outline.build(self.data, self.out)
+        self.put(self.facts(), atlas=good)
+        outline.build(self.data, self.out)
+
+
 def _have(*names):
     return all(importlib.util.find_spec(n) is not None for n in names)
 

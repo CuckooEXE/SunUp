@@ -21,7 +21,11 @@ Third-party material used:
 | Inside Out | Puzzles | Bracket City, via word.tips, minutecryptic.org and ladypuzzle.pro — see `data/insideout/SOURCES.md` | The publisher's terms |
 | Deep Cut | Prompts and scored answers | [Krillion](https://krilliongame.com/), used with the site owner's permission — see `data/deepcut/SOURCES.md` | Permission for this project only |
 | Outline | Country outline images and country list | fvmstatic.s3.amazonaws.com map images; [omerahat/Worldle-Clone](https://github.com/omerahat/Worldle-Clone) country list — see `data/outline/SOURCES.md` | Check before publishing (no licence file upstream) |
-| Outline | Country names and alternative names | [mledoze/countries](https://github.com/mledoze/countries) | ODbL 1.0 |
+| Outline | Country names and alternative names; bonus rounds: capitals, borders, official languages, currencies, areas | [mledoze/countries](https://github.com/mledoze/countries) | ODbL 1.0 |
+| Outline | Bonus rounds: population and GDP per person | [World Bank Open Data](https://data.worldbank.org/), indicators `SP.POP.TOTL` and `NY.GDP.PCAP.CD` | CC BY 4.0 |
+| Outline | Bonus rounds: city populations and where each capital is | [GeoNames](https://www.geonames.org/) `cities15000` | CC BY 4.0 |
+| Outline | Bonus rounds: flags | [Flagpedia](https://flagpedia.net/) (flagcdn.com) | Public domain, as given by Flagpedia — see `data/outline/SOURCES.md` |
+| Outline | Bonus rounds: maps | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 | Cargo | Trade data (year 2023) | [BACI](https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37) 202601, HS22 — CEPII, Gaulier & Zignago (2010) | Etalab Open Licence 2.0 |
 | Cargo | Country names and centre points | [mledoze/countries](https://github.com/mledoze/countries) | ODbL 1.0 |
 | Whereabouts | World map outlines | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |

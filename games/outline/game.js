@@ -4,7 +4,10 @@
  * Puzzle file:   resources/outline/<n>.json            {"code": "fr"}
  * Guess table:   resources/outline/countries.json      [{code, name, lat, lon, alt?}, …]
  * Silhouettes:   resources/outline/shapes/<code>.svg   colourless paths, painted by game.css
- * Saved state:   Sunup.state('outline', day)            {guesses: ["de", "es", …]}
+ * Saved state:   Sunup.state('outline', day)            {guesses: ["de", "es", …], bonus?: {…}}
+ *
+ * Once the day is over, bonus.js adds optional rounds about the same country (neighbours,
+ * capital, flag, …). They never change the day's result; see the top of that file.
  */
 (function () {
   'use strict';
@@ -141,8 +144,8 @@
       marks.map(function (m) { return m.hit ? '🎯' : COMPASS[m.dir].arrow; }).join('')
     ];
   }
-  function shareText(number, score, marks) {
-    return ['Outline #' + number + ' ' + score].concat(marks.length ? shareLines(marks) : []).join('\n');
+  function shareText(number, score, marks, extra) {
+    return ['Outline #' + number + ' ' + score].concat(marks.length ? shareLines(marks) : [], extra ? [extra] : []).join('\n');
   }
 
   function kmLabel(km) {
@@ -160,7 +163,10 @@
     '<li><b>Arrow</b>: which way to head from your guess on a north-up map.</li>' +
     '<li><b>Closeness</b>: 100% is the answer itself, 0% is the opposite side of the planet. The bar under each guess fills up as you get closer.</li>' +
     '</ul>' +
-    '<p class="su-muted">Every silhouette is stretched to fill the frame, so size is not a clue.</p>';
+    '<p class="su-muted">Every silhouette is stretched to fill the frame, so size is not a clue.</p>' +
+    '<p>When the day is over, <b>bonus rounds</b> ask about the same country: its neighbours, capital, flag, ' +
+    'languages, currency, population, wealth, size and biggest city. They are optional and never change your result or streak.</p>' +
+    '<p class="su-muted">Bonus facts: mledoze/countries, the World Bank, GeoNames and Natural Earth. Flags: Flagpedia.</p>';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -201,6 +207,147 @@
     return svg;
   }
 
+  // A text box with a list of matching names under it (a combobox). The main game uses it for
+  // countries; the bonus rounds reuse it for neighbours and capitals.
+  //   cfg.id        prefix for the element ids and the form's class ("outline" → #outline-input,
+  //                 #outline-list, form.outline-form)
+  //   cfg.items     search-ready records: {name, key, alt, altKeys}
+  //   cfg.noun      what one item is called in messages ("country")
+  //   cfg.label, cfg.listLabel, cfg.placeholder   accessible names and the hint in the box
+  //   cfg.used(item)   true when the item was already guessed
+  //   cfg.onGuess(item)   called with a new, complete guess
+  // Returns {form, input, stop()}.
+  function makeCombo(cfg) {
+    var items = cfg.items, id = cfg.id, noun = cfg.noun;
+    var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    var matches = [], active = -1, open = false, closeTimer = null, stopped = false;
+
+    var input = h('input', {
+      class: 'outline-input', id: id + '-input', type: 'text', role: 'combobox',
+      'aria-label': cfg.label, 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id + '-list',
+      autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go',
+      maxlength: '60', placeholder: cfg.placeholder,
+      oninput: refresh, onkeydown: onKey,
+      onfocus: function () { clearTimeout(closeTimer); },
+      // Delayed so a tap on the list lands before the list goes away.
+      onblur: function () { clearTimeout(closeTimer); closeTimer = setTimeout(function () { if (!stopped) setOpen(false); }, 150); }
+    });
+    var list = h('ul', {
+      class: 'outline-list', id: id + '-list', role: 'listbox', 'aria-label': cfg.listLabel, hidden: true,
+      onmousedown: function (e) { e.preventDefault(); },      // keep the caret in the input
+      onclick: function (e) {
+        var li = e.target && e.target.closest ? e.target.closest('li[data-i]') : null;
+        if (li) pick(matches[parseInt(li.getAttribute('data-i'), 10)]);
+      }
+    });
+    var form = h('form', { class: id + '-form', novalidate: true, onsubmit: function (e) { e.preventDefault(); submit(); } },
+      h('div', { class: 'outline-combo' }, input, list),
+      h('button', { class: 'su-btn su-btn-primary outline-go', type: 'submit', text: 'Guess' }));
+
+    function refresh() {
+      var q = fold(input.value);
+      matches = search(items, q, 40);
+      active = matches.length ? 0 : -1;
+      setOpen(!!q);
+    }
+
+    function setOpen(flag) {
+      open = flag;
+      list.hidden = !open;
+      list.textContent = '';
+      input.setAttribute('aria-expanded', open ? 'true' : 'false');
+      input.removeAttribute('aria-activedescendant');
+      if (!open) return;
+      if (!matches.length) {
+        list.appendChild(h('li', { class: 'outline-none', text: 'No ' + noun + ' matches that.' }));
+        return;
+      }
+      matches.forEach(function (m, i) {
+        var used = cfg.used(m.country);
+        list.appendChild(h('li', {
+          class: 'outline-opt' + (used ? ' outline-used' : ''), role: 'option', id: id + '-opt-' + i, 'data-i': String(i),
+          'aria-selected': 'false', 'aria-disabled': used ? 'true' : null
+        },
+          h('span', { class: 'outline-opt-name', text: m.country.name }),
+          used ? h('span', { class: 'outline-opt-note', text: 'guessed' }) : m.via ? h('span', { class: 'outline-opt-note', text: m.via }) : null));
+      });
+      list.scrollTop = 0;
+      setActive(active);
+    }
+
+    function setActive(i) {
+      var kids = list.children;
+      if (active >= 0 && kids[active]) {
+        kids[active].classList.remove('outline-active');
+        kids[active].setAttribute('aria-selected', 'false');
+      }
+      active = i;
+      var el = active >= 0 ? kids[active] : null;
+      if (!el) { input.removeAttribute('aria-activedescendant'); return; }
+      el.classList.add('outline-active');
+      el.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', el.id);
+      // Keep the highlighted row inside the scrolling list without moving the page.
+      if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
+    }
+
+    function onKey(e) {
+      if (e.isComposing) return;
+      var key = e.key;
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        e.preventDefault();
+        if (!open) { refresh(); return; }
+        var n = matches.length;
+        if (!n) return;
+        if (key === 'ArrowDown') setActive(active < 0 ? 0 : (active + 1) % n);
+        else setActive(active < 0 ? n - 1 : (active + n - 1) % n);
+      } else if (key === 'Enter') {
+        // First Enter puts the highlighted name in the box; Enter on a complete name guesses it
+        // (that part is the form's submit event).
+        if (open && active >= 0 && exact(items, fold(input.value)) !== matches[active].country) {
+          e.preventDefault();
+          pick(matches[active]);
+        }
+      } else if (key === 'Escape') {
+        if (open) { e.preventDefault(); setOpen(false); }
+        else if (input.value) { e.preventDefault(); input.value = ''; }
+      }
+    }
+
+    function pick(m) {
+      if (!m || stopped) return;
+      if (cfg.used(m.country)) { Sunup.toast('Already guessed ' + m.country.name); return; }
+      input.value = m.country.name;
+      matches = []; active = -1;
+      setOpen(false);
+      input.focus();
+    }
+
+    function submit() {
+      if (stopped) return;
+      var q = fold(input.value);
+      if (!q) { Sunup.toast('Type a ' + noun + ' name first'); input.focus(); return; }
+      var c = exact(items, q);
+      if (!c) {
+        refresh();
+        Sunup.toast(matches.length ? 'Choose a ' + noun + ' from the list' : 'No ' + noun + ' by that name');
+        input.focus();
+        return;
+      }
+      if (cfg.used(c)) { Sunup.toast('Already guessed ' + c.name); input.select(); return; }
+      input.value = '';
+      matches = []; active = -1;
+      setOpen(false);
+      cfg.onGuess(c);
+      if (stopped || !form.isConnected) return;
+      // On a phone, put the keyboard away so the new clue is visible.
+      if (coarse) input.blur(); else input.focus();
+    }
+
+    return { form: form, input: input, stop: function () { stopped = true; clearTimeout(closeTimer); } };
+  }
+
   Sunup.shell({ slug: SLUG, help: HELP });
 
   Sunup.loadDaily(SLUG).then(function (d) {
@@ -236,17 +383,24 @@
     root.appendChild(controls);
     root.appendChild(rows);
 
-    // Type-ahead state.
-    var input = null, list = null, matches = [], active = -1, open = false, closeTimer = null;
+    var combo = null;         // the name box, while the game is on
+    var bonus = null;         // the bonus rounds, once it is over
+    var bonusSaved = (store.get() || {}).bonus;
 
     renderRows(-1);
     if (over) {
       if (!done) record();
       showFinished(false);
     } else {
-      controls.appendChild(buildForm());
+      combo = makeCombo({
+        id: 'outline', items: countries, noun: 'country', label: 'Country name', listLabel: 'Matching countries',
+        placeholder: 'Type a country…',
+        used: function (c) { return guesses.indexOf(c.code) >= 0; },
+        onGuess: addGuess
+      });
+      controls.appendChild(combo.form);
       renderCaption();
-      if (!coarse && !document.querySelector('.su-overlay')) input.focus();
+      if (!coarse && !document.querySelector('.su-overlay')) combo.input.focus();
     }
 
     /* ----- board ----- */
@@ -290,9 +444,6 @@
     function addGuess(c) {
       guesses.push(c.code);
       store.set({ guesses: guesses });
-      input.value = '';
-      matches = []; active = -1;
-      setOpen(false);
       renderRows(guesses.length - 1);
       if (c.code === code) { won = true; over = true; }
       else if (guesses.length >= MAX_GUESSES) over = true;
@@ -301,9 +452,11 @@
         showFinished(true);
       } else {
         renderCaption();
-        // On a phone, put the keyboard away so the new clue is visible.
-        if (coarse) input.blur(); else input.focus();
       }
+    }
+
+    function fullShareText() {
+      return shareText(d.number, score(), marks(), bonus ? bonus.shareLine() : '');
     }
 
     function record() {
@@ -312,7 +465,7 @@
     }
 
     function showFinished(live) {
-      clearTimeout(closeTimer);
+      if (combo) { combo.stop(); combo = null; }
       var at = guesses.indexOf(code);
       var verdict = !won ? 'Out of guesses. Better luck tomorrow.'
         : at < 0 ? 'Solved.'
@@ -326,9 +479,24 @@
       controls.appendChild(h('div', { class: 'outline-done' },
         h('p', { class: 'outline-verdict', text: verdict }),
         h('div', { class: 'su-row' },
-          h('button', { class: 'su-btn su-btn-primary', type: 'button', text: 'Share', onclick: function () { Sunup.share(shareText(d.number, score(), marks())); } }),
+          h('button', { class: 'su-btn su-btn-primary', type: 'button', text: 'Share', onclick: function () { Sunup.share(fullShareText()); } }),
           h('button', { class: 'su-btn', type: 'button', text: 'Results', onclick: openCard }))));
+      mountBonus();
       if (live) setTimeout(openCard, 900);
+    }
+
+    // The optional rounds about the same country. The game is complete without them, so a
+    // missing bonus.js or facts file only means they are not offered.
+    function mountBonus() {
+      if (bonus || !window.OutlineBonus) return;
+      var host = h('div', { class: 'outline-bonus-host' });
+      root.insertBefore(host, rows);
+      bonus = window.OutlineBonus.mount({
+        host: host, day: d.day, code: code, name: target.name, saved: bonusSaved,
+        save: function (state) { bonusSaved = state; store.set({ guesses: guesses, bonus: state }); },
+        share: function () { Sunup.share(fullShareText()); },
+        kit: { fold: fold, search: search, exact: exact, makeCombo: makeCombo, distanceKm: distanceKm, kmLabel: kmLabel }
+      });
     }
 
     function openCard() {
@@ -336,128 +504,7 @@
       var body = h('div', null,
         h('p', null, won ? 'You named ' : 'It was ', h('b', { text: target.name }), won ? '. Score: ' + s : '.'),
         m.length ? h('p', { class: 'outline-share', 'aria-hidden': 'true' }, shareLines(m).map(function (line) { return h('span', { text: line }); })) : null);
-      Sunup.endCard({ heading: won ? 'Named it!' : 'Not this time', body: body, shareText: shareText(d.number, s, m) });
-    }
-
-    /* ----- type-ahead ----- */
-
-    function buildForm() {
-      input = h('input', {
-        class: 'outline-input', id: 'outline-input', type: 'text', role: 'combobox',
-        'aria-label': 'Country name', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'outline-list',
-        autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go',
-        maxlength: '60', placeholder: 'Type a country…',
-        oninput: refresh, onkeydown: onKey,
-        onfocus: function () { clearTimeout(closeTimer); },
-        // Delayed so a tap on the list lands before the list goes away.
-        onblur: function () { clearTimeout(closeTimer); closeTimer = setTimeout(function () { if (!over) setOpen(false); }, 150); }
-      });
-      list = h('ul', {
-        class: 'outline-list', id: 'outline-list', role: 'listbox', 'aria-label': 'Matching countries', hidden: true,
-        onmousedown: function (e) { e.preventDefault(); },      // keep the caret in the input
-        onclick: function (e) {
-          var li = e.target && e.target.closest ? e.target.closest('li[data-i]') : null;
-          if (li) pick(matches[parseInt(li.getAttribute('data-i'), 10)]);
-        }
-      });
-      return h('form', { class: 'outline-form', novalidate: true, onsubmit: function (e) { e.preventDefault(); submit(); } },
-        h('div', { class: 'outline-combo' }, input, list),
-        h('button', { class: 'su-btn su-btn-primary outline-go', type: 'submit', text: 'Guess' }));
-    }
-
-    function refresh() {
-      var q = fold(input.value);
-      matches = search(countries, q, 40);
-      active = matches.length ? 0 : -1;
-      setOpen(!!q);
-    }
-
-    function setOpen(flag) {
-      open = flag;
-      list.hidden = !open;
-      list.textContent = '';
-      input.setAttribute('aria-expanded', open ? 'true' : 'false');
-      input.removeAttribute('aria-activedescendant');
-      if (!open) return;
-      if (!matches.length) {
-        list.appendChild(h('li', { class: 'outline-none', text: 'No country matches that.' }));
-        return;
-      }
-      matches.forEach(function (m, i) {
-        var used = guesses.indexOf(m.country.code) >= 0;
-        list.appendChild(h('li', {
-          class: 'outline-opt' + (used ? ' outline-used' : ''), role: 'option', id: 'outline-opt-' + i, 'data-i': String(i),
-          'aria-selected': 'false', 'aria-disabled': used ? 'true' : null
-        },
-          h('span', { class: 'outline-opt-name', text: m.country.name }),
-          used ? h('span', { class: 'outline-opt-note', text: 'guessed' }) : m.via ? h('span', { class: 'outline-opt-note', text: m.via }) : null));
-      });
-      list.scrollTop = 0;
-      setActive(active);
-    }
-
-    function setActive(i) {
-      var kids = list.children;
-      if (active >= 0 && kids[active]) {
-        kids[active].classList.remove('outline-active');
-        kids[active].setAttribute('aria-selected', 'false');
-      }
-      active = i;
-      var el = active >= 0 ? kids[active] : null;
-      if (!el) { input.removeAttribute('aria-activedescendant'); return; }
-      el.classList.add('outline-active');
-      el.setAttribute('aria-selected', 'true');
-      input.setAttribute('aria-activedescendant', el.id);
-      // Keep the highlighted row inside the scrolling list without moving the page.
-      if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop;
-      else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
-    }
-
-    function onKey(e) {
-      if (e.isComposing) return;
-      var key = e.key;
-      if (key === 'ArrowDown' || key === 'ArrowUp') {
-        e.preventDefault();
-        if (!open) { refresh(); return; }
-        var n = matches.length;
-        if (!n) return;
-        if (key === 'ArrowDown') setActive(active < 0 ? 0 : (active + 1) % n);
-        else setActive(active < 0 ? n - 1 : (active + n - 1) % n);
-      } else if (key === 'Enter') {
-        // First Enter puts the highlighted name in the box; Enter on a complete name guesses it
-        // (that part is the form's submit event).
-        if (open && active >= 0 && exact(countries, fold(input.value)) !== matches[active].country) {
-          e.preventDefault();
-          pick(matches[active]);
-        }
-      } else if (key === 'Escape') {
-        if (open) { e.preventDefault(); setOpen(false); }
-        else if (input.value) { e.preventDefault(); input.value = ''; }
-      }
-    }
-
-    function pick(m) {
-      if (!m || over) return;
-      if (guesses.indexOf(m.country.code) >= 0) { Sunup.toast('Already guessed ' + m.country.name); return; }
-      input.value = m.country.name;
-      matches = []; active = -1;
-      setOpen(false);
-      input.focus();
-    }
-
-    function submit() {
-      if (over) return;
-      var q = fold(input.value);
-      if (!q) { Sunup.toast('Type a country name first'); input.focus(); return; }
-      var c = exact(countries, q);
-      if (!c) {
-        refresh();
-        Sunup.toast(matches.length ? 'Choose a country from the list' : 'No country by that name');
-        input.focus();
-        return;
-      }
-      if (guesses.indexOf(c.code) >= 0) { Sunup.toast('Already guessed ' + c.name); input.select(); return; }
-      addGuess(c);
+      Sunup.endCard({ heading: won ? 'Named it!' : 'Not this time', body: body, shareText: fullShareText() });
     }
   }
 })();
