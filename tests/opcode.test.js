@@ -308,7 +308,7 @@ T.suite('opcode', function () {
     var page = await open(t, WORDS);
     t.eq(p.tests[0].start.esi, page.win.Opcode.DATA, 'the builder and the engine agree on where memory is');
     t.eq(page.text('.opcode-memat'), 'Memory at 0x4A7C3000 (mem)');
-    t.eq(page.text('.opcode-mem-title'), 'Memory at 0x4A7C3000');
+    t.eq(page.text('.opcode-mem .opcode-mem-title'), 'Memory at 0x4A7C3000');
     t.eq(table(page).esi, ['mem', 'mem', '—'], 'a pointer into the memory is shown by name');
     t.ok(!table(page).mem, 'memory is not in the register table');
     t.eq(page.$$('.opcode-memtab').filter(function (b) { return !b.hidden; }).map(function (b) { return b.textContent; }), ['Start', 'Result', 'Target']);
@@ -447,7 +447,7 @@ T.suite('opcode', function () {
     await write(page, 'xchg eax, ebx\nlea eax, [ebx+ebx*2]');
     openTab(page, 3);
     t.eq(page.texts('.opcode-reg-head .opcode-radixtab'), ['Dec', 'Hex'], 'the switch sits at the top of the registers');
-    t.eq(page.text('.opcode-reg-head .opcode-mem-title'), 'Registers');
+    t.eq(page.text('.opcode-reg-head .opcode-reg-title'), 'Registers');
     t.eq(page.text('.opcode-radixtab.on'), 'Dec');
     t.eq(table(page).eax, ['-4', '-12', '-12']);
     page.click('.opcode-radixtab[data-radix="hex"]');
