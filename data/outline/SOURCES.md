@@ -1,51 +1,28 @@
 # Outline — data sources
 
-Everything in this folder is third-party data, lightly reshaped. `tools/builders/outline.py`
-turns it into `resources/outline/`.
+## `png/` — outline images and the country list
 
-## `shapes/<cc>.svg` — country silhouettes
+- `png/counties_coordinates.csv`: the country list (`Code,Name,Lat,Lon`) of the Worldle-Clone
+  project, `https://raw.githubusercontent.com/omerahat/Worldle-Clone/refs/heads/main/counties_coordinates.csv`.
+  The repository has no licence file.
+- `png/<CODE>.png`: one 460×345 outline image per country code, from the free vector map host
+  `https://fvmstatic.s3.amazonaws.com/maps/m/<CODE>-EPS-01-0001.png`. Some codes have no image.
+- Fetch: `python3 tools/fetch.py outline` (only images that are not here yet).
+- Check the terms of both before you share or publish anything built from them.
 
-- Source: **Mapsicon** by djaiss — <https://github.com/djaiss/mapsicon>
-  (`all/<cc>/vector.svg`, one file per ISO 3166-1 alpha-2 code, copied here unchanged and
-  renamed to `<cc>.svg`; 242 files).
-- Licence, from the project README: "Do what you want with them as long as you mention me in
-  your project. Please don't resell them". Free to use **with attribution**; **no resale**.
-- The builder writes cleaned copies to `resources/outline/shapes/` (XML prolog, doctype,
-  metadata and the hard-coded black fill removed; geometry untouched apart from rounding
-  coordinates to one decimal place).
-- Mapsicon has no silhouette for Micronesia, Jersey, Kosovo, the Marshall Islands, the Northern
-  Mariana Islands, Palestine, Tuvalu or the US Minor Outlying Islands, so those cannot be
-  guessed or be the answer.
+## `shapes/<cc>.svg` — silhouettes
 
-## `countries.json` — names and centre points
+Traced from `png/` by `data/outline/trace.py` (needs numpy, Pillow and potracer; see its
+docstring): the watermark is removed, the country is cropped, scaled up 4× and traced with potrace
+into one black path in a 1024×1024 box. The Marshall Islands image has nothing to trace.
 
-- Source: **mledoze/countries** — <https://github.com/mledoze/countries>
-  (`countries.json`: `cca2`, `name.common`, `latlng`, `independent`).
-  Downloaded from <https://raw.githubusercontent.com/mledoze/countries/master/countries.json>.
-- Licence: **Open Database License (ODbL) v1.0** — <https://opendatacommons.org/licenses/odbl/1-0/>.
-  This file is a derived database and is offered under the same licence.
-- Fields kept per country: `code` (lower-case `cca2`), `name` (`name.common`), `lat` / `lon`
-  (`latlng`, rounded to two decimals), `daily` and optionally `alt`.
-- Changes made here:
-  - `daily` is `true` for every sovereign state (`independent: true` upstream) that has a
-    silhouette, plus eight well-known places that are not sovereign states in the source:
-    Greenland, Puerto Rico, Taiwan, Hong Kong, Western Sahara, New Caledonia, French Guiana and
-    the Falkland Islands. Only `daily` countries are ever the answer; every row can be guessed.
-  - `alt` holds other names the type-ahead accepts (USA, Burma, Czech Republic, St Lucia, …).
-    These were written for this project.
-  - Two centre points were moved because the upstream value sits far from the middle of the
-    country: Chile (-30, -71 → -35.5, -71.5) and Somalia (10, 49 → 5.5, 46).
+## `countries.json` — names, centre points, daily pool
 
-The centre points are rough (often whole degrees), which is all the game needs: they drive the
-distance, direction and closeness clues. Fix a row by hand if a clue looks wrong, then run
-`python3 tools/build.py outline`.
-
-## Re-importing
-
-```
-python3 tools/builders/outline.py import <mapsicon checkout>/all <mledoze checkout>/countries.json
-```
-
-rewrites `shapes/` and `countries.json` from fresh downloads (and overwrites hand edits to
-`countries.json`; the alias list, the extra `daily` places and the two coordinate fixes live in
-the builder so they survive).
+- Codes and centre points come from the CSV above.
+- Names and `alt` names: where the earlier version of this game knew the country, its name and
+  alternative names are used (from [mledoze/countries](https://github.com/mledoze/countries),
+  ODbL 1.0, with alternative names written for this project); the CSV name is then kept as an
+  `alt` name when it differs. This table is a derived database offered under the ODbL.
+- `daily` is `true` when the silhouette is big enough to guess (200 pixels or more in the source
+  image). Only `daily` countries are ever the answer; every row can be guessed.
+- `trace.py` keeps hand edits to this file when it runs again.

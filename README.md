@@ -39,9 +39,12 @@ games/<slug>/               one folder per game: index.html, game.js, game.css
 resources/<slug>/<n>.json   one puzzle per day, generated, committed
 resources/<slug>/meta.json  {"count": N}
 resources/<slug>/...        other static files a game needs (word lists, SVGs, photos)
-data/<slug>/                human-edited source content the puzzles are generated from (not for imported games)
+data/<slug>/                source content the puzzles are generated from (hand-written, or the fetched corpus)
 tools/build.py              regenerates resources/ from data/ (Python 3.9+, stdlib only)
 tools/builders/<slug>.py    one builder per game
+tools/fetch.py              fetches new puzzles into the corpus in data/ (network; stdlib only)
+tools/corpus/               the fetchers and parsers, and the corpus-to-puzzle rules the builders use
+tools/tests/                Python unit tests for tools/ (stdlib unittest)
 tools/serve.py              local static server for testing
 tools/jscheck.sh            JavaScript syntax check without Node (uses macOS's built-in engine)
 tools/make_icons.py         redraws assets/favicon.svg, favicon.png and apple-touch-icon.png (the sunrise mark)
@@ -70,17 +73,35 @@ puzzle, and it can export/import everything as a JSON backup.
 Edit the content in `data/<slug>/`, then:
 
 ```
-python3 tools/build.py          # every game that is built from data/
-python3 tools/build.py cargo    # one game
+python3 tools/build.py          # everything
+python3 tools/build.py fiver    # one game
 ```
 
 Commit the changed files under `resources/`.
 
-**Imported games.** The puzzles for Fiver, Minigrid, Fourfold, Inside Out, Outline and Deep Cut are
-not built from `data/`. They come from an outside puzzle corpus that is converted to these file shapes
-and copied into `resources/<slug>/` as finished files. These games are in `IMPORTED` in
-`tools/build.py`, and the build skips them. `python3 tools/build.py --imported fiver` still rebuilds
-one from `data/`, but that replaces the imported puzzles with the older ones in `data/`.
+### New days for the fetched games
+
+Fiver, Minigrid, Fourfold, Inside Out and Deep Cut are built from a corpus of published puzzles in
+`data/<slug>/corpus.jsonl` (Deep Cut: `corpus.jsonl.gz`). To add the newest days:
+
+```
+python3 tools/fetch.py all      # fiver, fourfold, insideout, deepcut, minigrid; network needed
+python3 tools/build.py
+```
+
+Every fetch job resumes, so a run only asks for days that are not in the corpus yet, and a run that
+finds nothing new changes no file. `python3 tools/fetch.py --help` lists the jobs. Two are not in
+`all`: `insideout-ladypuzzle` (more past Inside Out days, slowly) and `outline` (the outline images
+for Outline; after it, run `data/outline/trace.py`, which needs numpy, Pillow and potracer).
+The builders keep the puzzles in date order and skip, with a printed reason, the few a game cannot
+show (a crossword grid that cannot be rebuilt, a tile too long for a phone, ...). Where each corpus
+comes from, and the terms to check, is in `data/<slug>/SOURCES.md`.
+
+New days go at the end of each list. The site counts days from 2026-01-01 and shows puzzle
+`day mod count`, starting with the oldest puzzle in the corpus. In a game with more puzzles than days
+so far, new days leave every past day's puzzle where it was. A game with fewer puzzles than days so
+far (at the time of writing: Inside Out, Outline and Deep Cut) wraps around, and there a new puzzle
+changes which puzzle a wrapped day shows, today's included: rebuild those just after midnight EST.
 
 The build only writes files whose content changed, so a rebuild with no content edits touches nothing.
 (That matters if the folder lives somewhere synced, such as an iCloud Desktop: rewriting identical files
@@ -112,6 +133,15 @@ browser window visible while it runs: browsers slow timers down in background ta
 open <http://localhost:8765/tests/> next to a running `tools/serve.py` and watch; add
 `?only=fiver` or `?grep=share` to narrow it down. Saved results in that browser are backed up
 before a run and put back afterwards.
+
+The Python tools have their own unit tests (standard library `unittest`, no network):
+
+```
+python3 -m unittest discover -s tools/tests -t tools/tests
+```
+
+They cover the fetchers' parsers, the corpus-to-puzzle rules and the builders. The tests of
+`data/outline/trace.py` run only where numpy, Pillow and potracer are installed.
 
 Writing a test (the comment at the top of `tests/harness.js` and the code below it are the API):
 
