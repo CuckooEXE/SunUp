@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Swap, no xchg","goal":"Swap eax and ebx without xchg.","ban":["xchg"],"tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":3,"ebx":7}},{"start":{"eax":100,"ebx":4096},"target":{"eax":4096,"ebx":100}}],"par":{"bytes":4,"cycles":60},"solution":"push eax\npush ebx\npop eax\npop ebx"}

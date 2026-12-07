@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Ends swapped","goal":"esi points at three values. Swap the first and the last.","cell":4,"tests":[{"start":{"esi":1249652736,"mem":[1,2,3]},"target":{"mem":[3,2,1]}},{"start":{"esi":1249652736,"mem":[4369,8738,13107]},"target":{"mem":[13107,8738,4369]}}],"par":{"bytes":7,"cycles":44},"solution":"mov eax, [esi]\nxchg eax, [esi+8]\nmov [esi], eax"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Bottom to the top","goal":"The stack holds three values. Move the bottom one to the top. Registers can end as anything.","tests":[{"start":{"stack":[1,2,3]},"target":{"stack":[3,1,2]}},{"start":{"stack":[10,20,30]},"target":{"stack":[30,10,20]}}],"par":{"bytes":6,"cycles":90},"solution":"pop eax\npop ebx\npop ecx\npush ebx\npush eax\npush ecx"}

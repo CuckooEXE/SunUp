@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Toggle bit 24","goal":"Flip bit 24 of eax.","tests":[{"start":{"eax":0},"target":{"eax":16777216}},{"start":{"eax":16777216},"target":{"eax":0}},{"start":{"eax":4294967295},"target":{"eax":4278190079}},{"start":{"eax":305419896},"target":{"eax":322197112}}],"par":{"bytes":4,"cycles":8},"solution":"btc eax, 24"}

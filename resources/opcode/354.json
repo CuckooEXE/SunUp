@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"A tenth","goal":"Leave eax ÷ 10 in eax, rounded down. eax is unsigned.","tests":[{"start":{"eax":7},"target":{"eax":0}},{"start":{"eax":100},"target":{"eax":10}},{"start":{"eax":1234},"target":{"eax":123}},{"start":{"eax":99},"target":{"eax":9}}],"par":{"bytes":4,"cycles":60},"solution":"mov cl, 10\ndiv ecx"}

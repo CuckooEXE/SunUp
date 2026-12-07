@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Toggle bit 15","goal":"Flip bit 15 of eax (the one worth 32768).","tests":[{"start":{"eax":0},"target":{"eax":32768}},{"start":{"eax":32768},"target":{"eax":0}},{"start":{"eax":65535},"target":{"eax":32767}},{"start":{"eax":305419896},"target":{"eax":305452664}}],"par":{"bytes":3,"cycles":4},"solution":"xor ah, 0x80"}

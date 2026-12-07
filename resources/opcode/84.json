@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Hand it over","goal":"Move eax into ebx and leave zero in eax.","tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":0,"ebx":7}},{"start":{"eax":4294967291,"ebx":100},"target":{"eax":0,"ebx":4294967291}}],"par":{"bytes":2,"cycles":4},"solution":"xchg eax, ebx\nxchg eax, ecx"}

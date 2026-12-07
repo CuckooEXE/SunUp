@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Empty it out","goal":"The stack holds three values. Leave their sum in eax and the stack empty.","tests":[{"start":{"stack":[1,2,3]},"target":{"eax":6,"stack":[]}},{"start":{"stack":[10,20,30]},"target":{"eax":60,"stack":[]}}],"par":{"bytes":7,"cycles":28},"solution":"pop eax\npop ebx\nadd eax, ebx\npop ebx\nadd eax, ebx"}

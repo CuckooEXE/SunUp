@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"A full word","goal":"Set eax to 65535. Every register starts out holding junk.","tests":[{"start":{"eax":1234,"ebx":77,"ecx":5,"edx":9,"esi":3,"edi":8},"target":{"eax":65535}},{"start":{"eax":4294967295,"ebx":6,"ecx":2,"edx":31,"esi":4,"edi":15},"target":{"eax":65535}}],"par":{"bytes":4,"cycles":4},"solution":"xor eax, eax\ndec ax"}

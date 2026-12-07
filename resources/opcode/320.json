@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Fetch the fourth","goal":"esi points at four values in memory. Leave the fourth in eax.","cell":4,"tests":[{"start":{"esi":1249652736,"mem":[7,8,9,10]},"target":{"eax":10}},{"start":{"esi":1249652736,"mem":[1,2,3,4294967292]},"target":{"eax":4294967292}}],"par":{"bytes":3,"cycles":8},"solution":"mov eax, [esi+12]"}

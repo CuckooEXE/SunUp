@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Squares together","goal":"Leave eax² + ebx² in eax.","tests":[{"start":{"eax":3,"ebx":4},"target":{"eax":25}},{"start":{"eax":5,"ebx":12},"target":{"eax":169}},{"start":{"eax":1,"ebx":0},"target":{"eax":1}},{"start":{"eax":10,"ebx":10},"target":{"eax":200}}],"par":{"bytes":7,"cycles":40},"solution":"mul eax\nxchg eax, ebx\nmul eax\nadd eax, ebx"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Down to a multiple of eight","goal":"Round eax down to a multiple of eight.","tests":[{"start":{"eax":6},"target":{"eax":0}},{"start":{"eax":8},"target":{"eax":8}},{"start":{"eax":15},"target":{"eax":8}},{"start":{"eax":255},"target":{"eax":248}},{"start":{"eax":1001},"target":{"eax":1000}}],"par":{"bytes":2,"cycles":5},"solution":"and al, -8"}

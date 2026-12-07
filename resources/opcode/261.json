@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Set bit 9","goal":"Set bit 9 of eax (the one worth 512).","tests":[{"start":{"eax":0},"target":{"eax":512}},{"start":{"eax":512},"target":{"eax":512}},{"start":{"eax":255},"target":{"eax":767}},{"start":{"eax":305419896},"target":{"eax":305419896}}],"par":{"bytes":3,"cycles":4},"solution":"or ah, 2"}

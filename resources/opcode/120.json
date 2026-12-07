@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Flip the case","goal":"eax holds the character code of a letter. Change its case: a becomes A, Q becomes q.","tests":[{"start":{"eax":97},"target":{"eax":65}},{"start":{"eax":81},"target":{"eax":113}},{"start":{"eax":122},"target":{"eax":90}},{"start":{"eax":65},"target":{"eax":97}}],"par":{"bytes":2,"cycles":4},"solution":"xor al, 32"}

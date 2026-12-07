@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Clear bit 16","goal":"Clear bit 16 of eax (the one worth 65536).","tests":[{"start":{"eax":131071},"target":{"eax":65535}},{"start":{"eax":65536},"target":{"eax":0}},{"start":{"eax":65535},"target":{"eax":65535}},{"start":{"eax":305485432},"target":{"eax":305419896}}],"par":{"bytes":4,"cycles":8},"solution":"btr eax, 16"}

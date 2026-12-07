@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Fetch","goal":"esi points at a value in memory. Leave it in eax.","cell":4,"tests":[{"start":{"esi":1249652736,"mem":[7,8]},"target":{"eax":7}},{"start":{"esi":1249652736,"mem":[4294967196,5]},"target":{"eax":4294967196}}],"par":{"bytes":1,"cycles":14},"solution":"lodsd"}

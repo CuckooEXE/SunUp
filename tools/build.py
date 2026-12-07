@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-GAMES = ["fiver", "minigrid", "fourfold", "insideout", "outline", "cargo", "whereabouts", "deepcut", "toscale"]
+GAMES = ["fiver", "minigrid", "fourfold", "insideout", "outline", "cargo", "whereabouts", "deepcut", "toscale", "opcode"]
 # Games whose resources/ files are imported, not built from data/ (see the docstring).
 IMPORTED = {"fiver", "minigrid", "fourfold", "insideout", "outline", "deepcut"}
 

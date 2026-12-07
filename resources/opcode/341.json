@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Three go round","goal":"The stack holds three values. Move the top one to the bottom. Registers can end as anything.","tests":[{"start":{"stack":[1,2,3]},"target":{"stack":[2,3,1]}},{"start":{"stack":[10,20,30]},"target":{"stack":[20,30,10]}}],"par":{"bytes":6,"cycles":90},"solution":"pop eax\npop ebx\npop ecx\npush eax\npush ecx\npush ebx"}

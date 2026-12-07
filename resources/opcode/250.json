@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Round the table","goal":"Move eax into ebx, ebx into ecx and ecx into eax.","tests":[{"start":{"eax":1,"ebx":2,"ecx":3},"target":{"eax":3,"ebx":1,"ecx":2}},{"start":{"eax":10,"ebx":20,"ecx":30},"target":{"eax":30,"ebx":10,"ecx":20}}],"par":{"bytes":2,"cycles":4},"solution":"xchg eax, ebx\nxchg eax, ecx"}

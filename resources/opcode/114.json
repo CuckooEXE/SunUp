@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"One helping fewer","goal":"Leave eax × ebx − eax in eax.","tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":14}},{"start":{"eax":10,"ebx":10},"target":{"eax":90}},{"start":{"eax":5,"ebx":1},"target":{"eax":0}},{"start":{"eax":2,"ebx":9},"target":{"eax":16}}],"par":{"bytes":3,"cycles":20},"solution":"dec ebx\nmul ebx"}

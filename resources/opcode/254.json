@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Half a rectangle","goal":"Leave eax × ebx ÷ 2 in eax, rounded down.","tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":10}},{"start":{"eax":10,"ebx":10},"target":{"eax":50}},{"start":{"eax":5,"ebx":1},"target":{"eax":2}},{"start":{"eax":2,"ebx":9},"target":{"eax":9}}],"par":{"bytes":4,"cycles":20},"solution":"mul ebx\nshr eax, 1"}

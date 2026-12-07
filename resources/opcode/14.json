@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Mirror","goal":"Reverse the order of the four bytes in eax.","tests":[{"start":{"eax":287454020},"target":{"eax":1144201745}},{"start":{"eax":3735928559},"target":{"eax":4022250974}}],"par":{"bytes":2,"cycles":2},"solution":"bswap eax"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Fourth power","goal":"Leave eax to the fourth power in eax.","tests":[{"start":{"eax":3},"target":{"eax":81}},{"start":{"eax":10},"target":{"eax":10000}},{"start":{"eax":1},"target":{"eax":1}},{"start":{"eax":7},"target":{"eax":2401}}],"par":{"bytes":4,"cycles":32},"solution":"mul eax\nmul eax"}

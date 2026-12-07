@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Half as much again","goal":"Leave eax × 3 ÷ 2 in eax, rounded down.","tests":[{"start":{"eax":10},"target":{"eax":15}},{"start":{"eax":7},"target":{"eax":10}},{"start":{"eax":1},"target":{"eax":1}},{"start":{"eax":1000},"target":{"eax":1500}}],"par":{"bytes":5,"cycles":12},"solution":"lea eax, [eax+eax*2]\nshr eax, 1"}

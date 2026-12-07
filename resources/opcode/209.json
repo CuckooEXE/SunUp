@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Trade with memory","goal":"esi points at a value. Swap it with eax.","cell":4,"tests":[{"start":{"eax":7,"esi":1249652736,"mem":[5,1]},"target":{"eax":5,"mem":[7,1]}},{"start":{"eax":100,"esi":1249652736,"mem":[4294967287,1]},"target":{"eax":4294967287,"mem":[100,1]}}],"par":{"bytes":2,"cycles":22},"solution":"xchg eax, [esi]"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Both again","goal":"Push copies of the top two values of the stack, in the same order. Registers can end as anything.","tests":[{"start":{"stack":[1,2]},"target":{"stack":[1,2,1,2]}},{"start":{"stack":[7,8,9]},"target":{"stack":[7,8,7,8,9]}}],"par":{"bytes":6,"cycles":104},"solution":"pop eax\npop ebx\npush ebx\npush eax\npush ebx\npush eax"}

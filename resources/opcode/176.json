@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"New on top","goal":"Replace the top value of the stack with eax.","tests":[{"start":{"eax":9,"stack":[5]},"target":{"stack":[9]}},{"start":{"eax":1,"stack":[7,8]},"target":{"stack":[1,8]}}],"par":{"bytes":2,"cycles":30},"solution":"pop ebx\npush eax"}

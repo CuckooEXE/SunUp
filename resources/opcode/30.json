@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Sum on top","goal":"The stack holds two values. Push their sum on top of them. Registers can end as anything.","tests":[{"start":{"stack":[3,4]},"target":{"stack":[7,3,4]}},{"start":{"stack":[10,20]},"target":{"stack":[30,10,20]}}],"par":{"bytes":7,"cycles":84},"solution":"pop eax\npop ebx\npush ebx\npush eax\nadd eax, ebx\npush eax"}

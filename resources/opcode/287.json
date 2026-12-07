@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Times sixteen","goal":"Multiply eax by sixteen, without a multiply instruction.","ban":["imul","mul"],"tests":[{"start":{"eax":1},"target":{"eax":16}},{"start":{"eax":7},"target":{"eax":112}},{"start":{"eax":4294967293},"target":{"eax":4294967248}},{"start":{"eax":123},"target":{"eax":1968}}],"par":{"bytes":3,"cycles":4},"solution":"shl eax, 4"}

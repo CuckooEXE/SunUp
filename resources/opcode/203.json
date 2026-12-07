@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Lose the second","goal":"Remove the second value of the stack and keep the top. Registers can end as anything.","tests":[{"start":{"stack":[1,2,3]},"target":{"stack":[1,3]}},{"start":{"stack":[7,8]},"target":{"stack":[7]}}],"par":{"bytes":3,"cycles":38},"solution":"pop eax\npop ebx\npush eax"}

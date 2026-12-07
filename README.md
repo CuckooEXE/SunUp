@@ -19,6 +19,19 @@ off: it has `hidden: true` in the `ALL_GAMES` list at the top of `assets/site.js
 off the landing page and the history page. Its code, puzzles and tests are all still here, and the
 page still opens at `games/toscale/`. Delete the flag to list it again.
 
+**Opcode** (reach a target machine state in the fewest bytes of x86) is being built and is hidden
+the same way; it opens at `games/opcode/`. It is the one game with third-party code at run time:
+the [Keystone](https://github.com/keystone-engine/keystone) assembler and the
+[Unicorn](https://github.com/unicorn-engine/unicorn) emulator, as prebuilt WebAssembly files in
+`assets/vendor/` (2.7 MB, GPL-2.0, loaded only by that page; see `CREDITS.md`). Its 400
+puzzles come from `python3 data/opcode/generate.py`: each is a goal, a solution and a small Python
+function that says what the result must be, and the script writes `data/opcode/puzzles.json` from
+them (the first 19, written by hand, are in `handmade.json`; pars are in `pars.json`). The Python
+build can only check their shape, so `python3 tools/test.py opcode` is what proves every solution
+and its par in the real engine. A par is the setter's best program, not a proven minimum.
+Cycles are charged per instruction from `data/opcode/cycles.json`, a table of latencies measured
+on an AMD Zen 4 by [uops.info](https://uops.info/); `data/opcode/SOURCES.md` says how it is made.
+
 ## Running and deploying
 
 There is **no build step** for the site. It is hand-written HTML, CSS and JavaScript with no
@@ -35,6 +48,7 @@ dependencies and no network calls other than to its own files.
 index.html                  landing page (tiles)
 history.html                results over time, reset/replay a day, backup export/import
 assets/site.css, site.js    shared look + runtime (global `Sunup`)
+assets/vendor/              third-party run-time files, unmodified, each with its LICENSE (Opcode's assembler and emulator)
 games/<slug>/               one folder per game: index.html, game.js, game.css
 resources/<slug>/<n>.json   one puzzle per day, generated, committed
 resources/<slug>/meta.json  {"count": N}

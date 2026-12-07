@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Swap in place","goal":"esi points at two values in memory. Swap them.","cell":4,"tests":[{"start":{"esi":1249652736,"mem":[1,2]},"target":{"mem":[2,1]}},{"start":{"esi":1249652736,"mem":[4369,8738]},"target":{"mem":[8738,4369]}}],"par":{"bytes":6,"cycles":50},"solution":"lodsd\nxchg eax, [esi]\nmov [esi-4], eax"}

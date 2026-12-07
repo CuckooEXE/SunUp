@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Times eight","goal":"Multiply eax by eight, without a multiply instruction.","ban":["imul","mul"],"tests":[{"start":{"eax":1},"target":{"eax":8}},{"start":{"eax":7},"target":{"eax":56}},{"start":{"eax":4294967293},"target":{"eax":4294967272}},{"start":{"eax":123},"target":{"eax":984}}],"par":{"bytes":3,"cycles":4},"solution":"shl eax, 3"}

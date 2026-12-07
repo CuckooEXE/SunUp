@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Negate, no neg","goal":"Negate eax without neg.","ban":["neg"],"tests":[{"start":{"eax":5},"target":{"eax":4294967291}},{"start":{"eax":4294967291},"target":{"eax":5}},{"start":{"eax":0},"target":{"eax":0}},{"start":{"eax":1000},"target":{"eax":4294966296}}],"par":{"bytes":3,"cycles":8},"solution":"not eax\ninc eax"}

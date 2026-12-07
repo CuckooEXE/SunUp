@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Sevens","goal":"eax is less than 256. Leave eax ÷ 7 in the second byte of eax and the remainder in the lowest byte.","tests":[{"start":{"eax":50},"target":{"eax":1793}},{"start":{"eax":6},"target":{"eax":6}},{"start":{"eax":255},"target":{"eax":9219}},{"start":{"eax":49},"target":{"eax":1792}}],"par":{"bytes":2,"cycles":40},"solution":"aam 7"}
