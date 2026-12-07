@@ -6,14 +6,18 @@ A new puzzle for every game appears each day at **midnight EST** (00:00 UTC-5, f
 | Game | What you do |
 | --- | --- |
 | Fiver | Find the five-letter word in six tries |
-| Minigrid | Solve a 5×5 crossword |
+| Minigrid | Solve a small crossword (usually 5×5; hand-made grids can be any rectangle) |
 | Fourfold | Sort sixteen words into four groups |
 | Inside Out | Solve clues nested inside other clues |
 | Outline | Name the country from its silhouette |
 | Cargo | Name the country from its exports |
 | Whereabouts | Pin a photo on the world map |
 | Deep Cut | Answer seven prompts; rarer answers score higher |
-| To Scale | Resize one object until it matches another |
+
+One more game, **To Scale** (resize one object until it matches another), is built but switched
+off: it has `hidden: true` in the `ALL_GAMES` list at the top of `assets/site.js`, which keeps it
+off the landing page and the history page. Its code, puzzles and tests are all still here, and the
+page still opens at `games/toscale/`. Delete the flag to list it again.
 
 ## Running and deploying
 

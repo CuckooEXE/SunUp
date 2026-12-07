@@ -1,7 +1,8 @@
-/* Minigrid — a daily 5×5 crossword with a clock.
+/* Minigrid — a small daily crossword with a clock. Most grids are 5×5, but any rectangle works.
  * Puzzle JSON (resources/minigrid/<n>.json):
  *   { size, grid: ["##FIB", "SPACE", ...], across: [{num,row,col,len,clue}], down: [...] }   '#' = block
- * Answers are read straight from the grid.
+ * (a grid that is not square has rows and cols in place of size). Answers, and the shape, are read
+ * straight from the grid. Cells are numbered row by row: cell = row * COLS + col.
  */
 (function () {
   'use strict';
@@ -34,7 +35,7 @@
   }
 
   function play(d) {
-    var P = d.puzzle, N = P.size, COUNT = N * N;
+    var P = d.puzzle, ROWS = P.grid.length, COLS = P.grid[0].length, COUNT = ROWS * COLS;
 
     /* ---------- model ---------- */
 
@@ -44,21 +45,21 @@
     var entries = [];                  // across first, then down: { dir, num, clue, cells, label }
     var whites = [];
     var r, c, i;
-    for (r = 0; r < N; r++) {
-      for (c = 0; c < N; c++) {
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
         var ch = P.grid[r].charAt(c);
         sol.push(ch === '#' ? '' : ch);
         numAt.push(0);
         entryOf.a.push(-1);
         entryOf.d.push(-1);
-        if (ch !== '#') whites.push(r * N + c);
+        if (ch !== '#') whites.push(r * COLS + c);
       }
     }
     [['a', P.across], ['d', P.down]].forEach(function (pair) {
       var dir = pair[0];
       pair[1].forEach(function (e) {
         var cells = [];
-        for (var k = 0; k < e.len; k++) cells.push(dir === 'a' ? e.row * N + e.col + k : (e.row + k) * N + e.col);
+        for (var k = 0; k < e.len; k++) cells.push(dir === 'a' ? e.row * COLS + e.col + k : (e.row + k) * COLS + e.col);
         var idx = entries.length;
         cells.forEach(function (ci) { entryOf[dir][ci] = idx; });
         numAt[cells[0]] = e.num;
@@ -197,11 +198,13 @@
       h('button', { class: 'mg-nav', type: 'button', 'aria-label': 'Next clue', text: '›', onclick: function () { touch(); stepClue(1); after(); focusGrid(); } }));
 
     var cellEls = [], letterEls = [];
-    var gridEl = h('div', { class: 'mg-grid', role: 'group', tabindex: '0', 'aria-label': 'Crossword grid, ' + N + ' by ' + N });
-    gridEl.style.setProperty('--mg-n', String(N));
+    var gridEl = h('div', { class: 'mg-grid', role: 'group', tabindex: '0', 'aria-label': 'Crossword grid, ' + COLS + ' wide by ' + ROWS + ' tall' });
+    gridEl.style.setProperty('--mg-cols', String(COLS));
+    gridEl.style.setProperty('--mg-rows', String(ROWS));
+    gridEl.style.setProperty('--mg-span', String(Math.max(ROWS, COLS)));    // the longer side sets the square size
     for (i = 0; i < COUNT; i++) {
       var cell = h('div', { class: sol[i] ? 'mg-cell' : 'mg-cell mg-block', 'data-i': String(i) });
-      cell.style.setProperty('--d', String(Math.floor(i / N) + (i % N)));
+      cell.style.setProperty('--d', String(Math.floor(i / COLS) + (i % COLS)));
       var letter = null;
       if (sol[i]) {
         letter = h('span', { class: 'mg-letter' });
@@ -304,7 +307,7 @@
         cellEls[ci].className = cls;
         letterEls[ci].textContent = st.fill[ci];
         cellEls[ci].setAttribute('aria-label',
-          'Row ' + (Math.floor(ci / N) + 1) + ', column ' + (ci % N + 1) + ': ' + (st.fill[ci] || 'blank') +
+          'Row ' + (Math.floor(ci / COLS) + 1) + ', column ' + (ci % COLS + 1) + ': ' + (st.fill[ci] || 'blank') +
           (st.flag[ci] === 1 ? ', marked wrong' : st.flag[ci] === 2 ? ', revealed' : ''));
       });
       gridEl.className = 'mg-grid' + (st.done ? ' mg-done' : '') + (winning ? ' mg-win' : '');
@@ -342,9 +345,9 @@
     }
     function moveBy(dr, dc) {
       st.cur.dir = dc ? 'a' : 'd';
-      var rr = Math.floor(st.cur.i / N) + dr, cc = st.cur.i % N + dc;
-      while (rr >= 0 && rr < N && cc >= 0 && cc < N) {
-        if (sol[rr * N + cc]) { st.cur.i = rr * N + cc; return; }
+      var rr = Math.floor(st.cur.i / COLS) + dr, cc = st.cur.i % COLS + dc;
+      while (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) {
+        if (sol[rr * COLS + cc]) { st.cur.i = rr * COLS + cc; return; }
         rr += dr;
         cc += dc;
       }
@@ -478,10 +481,10 @@
     }
     function emojiGrid() {
       var rows = [];
-      for (var rr = 0; rr < N; rr++) {
+      for (var rr = 0; rr < ROWS; rr++) {
         var line = '';
-        for (var cc = 0; cc < N; cc++) {
-          var ci = rr * N + cc;
+        for (var cc = 0; cc < COLS; cc++) {
+          var ci = rr * COLS + cc;
           line += !sol[ci] ? '⬛' : st.flag[ci] === 2 ? '🟨' : '🟦';
         }
         rows.push(line);

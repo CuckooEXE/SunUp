@@ -1,26 +1,28 @@
-/* Minigrid: a 5×5 crossword against the clock. */
+/* Minigrid: a small crossword against the clock. Most grids are 5×5; hand-made ones can be any rectangle. */
 T.suite('minigrid', function () {
   'use strict';
   var DAY = 7;                       // an archive day: results are recorded but leave the streak alone
+  var WIDE = 210;                    // the first hand-made grid (data/minigrid/handmade.json): 8 wide, 6 tall
   var KEY = 'minigrid:state:' + DAY, DONE = 'minigrid:done:' + DAY;
   var MENU = ['Check cell', 'Check word', 'Check puzzle', 'Reveal cell', 'Reveal word', 'Reveal puzzle', 'Clear'];
 
   /* ---------- the puzzle, read independently of the game ---------- */
 
-  // { N, sol[cell], whites[], blocks[], entries[] (across first, then down), across[], down[], at.a/at.d[cell], num[cell], answer }
+  // { R, C (rows, columns), sol[cell], whites[], blocks[], entries[] (across first, then down), across[], down[], at.a/at.d[cell], num[cell], answer }
   function model(P) {
-    var N = P.size, m = { N: N, sol: [], whites: [], blocks: [], entries: [], at: { a: {}, d: {} }, num: {} };
-    for (var r = 0; r < N; r++) {
-      for (var c = 0; c < N; c++) {
+    var R = P.grid.length, C = P.grid[0].length;
+    var m = { R: R, C: C, sol: [], whites: [], blocks: [], entries: [], at: { a: {}, d: {} }, num: {} };
+    for (var r = 0; r < R; r++) {
+      for (var c = 0; c < C; c++) {
         var ch = P.grid[r].charAt(c);
         m.sol.push(ch === '#' ? '' : ch);
-        (ch === '#' ? m.blocks : m.whites).push(r * N + c);
+        (ch === '#' ? m.blocks : m.whites).push(r * C + c);
       }
     }
     [['a', P.across], ['d', P.down]].forEach(function (pair) {
       pair[1].forEach(function (e) {
         var cells = [];
-        for (var k = 0; k < e.len; k++) cells.push(pair[0] === 'a' ? e.row * N + e.col + k : (e.row + k) * N + e.col);
+        for (var k = 0; k < e.len; k++) cells.push(pair[0] === 'a' ? e.row * C + e.col + k : (e.row + k) * C + e.col);
         var entry = { dir: pair[0], num: e.num, clue: e.clue, cells: cells, label: e.num + (pair[0] === 'a' ? 'A' : 'D'),
           word: cells.map(function (i) { return m.sol[i]; }).join('') };
         cells.forEach(function (i) { m.at[pair[0]][i] = entry; });
@@ -38,9 +40,9 @@ T.suite('minigrid', function () {
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   // Where an arrow key should take the cursor: the next white square that way, or nowhere.
   function step(m, i, dr, dc) {
-    var r = Math.floor(i / m.N) + dr, c = i % m.N + dc;
-    while (r >= 0 && r < m.N && c >= 0 && c < m.N) {
-      if (m.sol[r * m.N + c]) return r * m.N + c;
+    var r = Math.floor(i / m.C) + dr, c = i % m.C + dc;
+    while (r >= 0 && r < m.R && c >= 0 && c < m.C) {
+      if (m.sol[r * m.C + c]) return r * m.C + c;
       r += dr; c += dc;
     }
     return i;
@@ -48,10 +50,10 @@ T.suite('minigrid', function () {
   // The emoji picture of the grid: black, solved (blue) and revealed (yellow) squares.
   function squares(m, revealed) {
     var rows = [];
-    for (var r = 0; r < m.N; r++) {
+    for (var r = 0; r < m.R; r++) {
       var line = '';
-      for (var c = 0; c < m.N; c++) {
-        var i = r * m.N + c;
+      for (var c = 0; c < m.C; c++) {
+        var i = r * m.C + c;
         line += !m.sol[i] ? '⬛' : revealed.indexOf(i) >= 0 ? '🟨' : '🟦';
       }
       rows.push(line);
@@ -176,7 +178,8 @@ T.suite('minigrid', function () {
     var s = await start(t), page = s.page, m = s.m, first = m.entries[0];
     t.eq(page.text('.su-title h1'), 'Minigrid');
     t.match(page.text('.su-sub'), /^#8 · Jan 8, 2026 · archive$/);
-    t.eq(cells(page).length, m.N * m.N);
+    t.eq(cells(page).length, m.R * m.C);
+    t.eq([m.R, m.C, s.P.size], [5, 5, 5], 'an everyday grid is 5×5');
     t.eq(marked(page, 'mg-block'), m.blocks, 'black squares are where the puzzle puts them');
     t.eq(cells(page).map(function (c) { var n = c.querySelector('.mg-num'); return n ? n.textContent : '#'; }),
       m.sol.map(function (ch, i) { return !ch ? '#' : m.num[i] ? String(m.num[i]) : ''; }), 'clue numbers');
@@ -289,7 +292,7 @@ T.suite('minigrid', function () {
     t.ok(clueBtn(page, m, across).classList.contains('mg-active'), 'the clue is highlighted in the list');
     t.eq(clueBtn(page, m, across).getAttribute('aria-current'), 'true');
     t.ok(clueBtn(page, m, down).classList.contains('mg-cross'), 'and so is the crossing clue');
-    t.eq(cells(page)[i].getAttribute('aria-label'), 'Row ' + (Math.floor(i / m.N) + 1) + ', column ' + (i % m.N + 1) + ': blank');
+    t.eq(cells(page)[i].getAttribute('aria-label'), 'Row ' + (Math.floor(i / m.C) + 1) + ', column ' + (i % m.C + 1) + ': blank');
     cells(page)[i].click();
     t.eq(cur(page), i);
     t.eq(label(page), down.label, 'a second tap turns to Down');
@@ -313,11 +316,12 @@ T.suite('minigrid', function () {
     t.eq(grid(page).join(''), '', 'moving around types nothing');
   });
 
-  test('arrow keys move around the grid and skip black squares; Home and End jump within the word', async function (t) {
-    var s = await start(t), page = s.page, m = s.m, at = cur(page), moves = [], i;
+  [[DAY, ''], [WIDE, ' (8×6 grid)']].forEach(function (shape) {
+  test('arrow keys move around the grid and skip black squares; Home and End jump within the word' + shape[1], async function (t) {
+    var s = await start(t, shape[0]), page = s.page, m = s.m, at = cur(page), moves = [], i;
     var KEYS = { R: ['ArrowRight', 0, 1, 'a'], L: ['ArrowLeft', 0, -1, 'a'], D: ['ArrowDown', 1, 0, 'd'], U: ['ArrowUp', -1, 0, 'd'] };
     // Round the edges (running into each wall), then a zigzag through the middle.
-    ['R', 'D', 'L', 'U'].forEach(function (k) { for (i = 0; i < m.N; i++) moves.push(k); });
+    ['R', 'D', 'L', 'U'].forEach(function (k) { for (i = 0; i < Math.max(m.R, m.C); i++) moves.push(k); });
     moves = moves.concat(['D', 'R', 'D', 'R', 'U', 'R', 'D', 'D', 'L', 'D', 'L', 'U', 'L', 'U', 'R']);
     moves.forEach(function (k, n) {
       var mv = KEYS[k];
@@ -338,6 +342,7 @@ T.suite('minigrid', function () {
     page.key('Home');
     t.eq(cur(page), down.cells[0], 'Home, going down');
     t.eq(grid(page).join(''), '');
+  });
   });
 
   test('Tab, Shift+Tab, Enter and the ‹ › buttons step through the clues, wrapping round', async function (t) {
@@ -560,7 +565,7 @@ T.suite('minigrid', function () {
     page.clickText('Share', '.su-modal');
     await page.waitToast(/Copied/);
     t.eq(page.shared, ['Minigrid #' + (DAY + 1) + ' · 1:23\n' + squares(m, []) + '\nClean solve']);
-    t.match(page.shared[0].split('\n').slice(1, 1 + m.N).join(''), /^(?:⬛|🟦)+$/, 'the grid is shared as squares, never as letters');
+    t.match(page.shared[0].split('\n').slice(1, 1 + m.R).join(''), /^(?:⬛|🟦)+$/, 'the grid is shared as squares, never as letters');
     t.ok(page.modal(), 'sharing keeps the card open');
     // Archive days are recorded but do not count towards the streak.
     t.eq(t.store.get('minigrid:stats'), null);
@@ -864,8 +869,9 @@ T.suite('minigrid', function () {
 
   /* ---------- layout ---------- */
 
-  test('fits a phone screen without sideways scrolling', async function (t) {
-    var s = await start(t), page = s.page, m = s.m;
+  [[DAY, ''], [WIDE, ' (8×6 grid)']].forEach(function (shape) {
+  test('fits a phone screen without sideways scrolling' + shape[1], async function (t) {
+    var s = await start(t, shape[0]), page = s.page, m = s.m;
     var frame = page.win.frameElement, was = [frame.style.width, frame.style.height];
     try {
       [[320, 568], [375, 667], [420, 780]].forEach(function (size) {
@@ -879,8 +885,11 @@ T.suite('minigrid', function () {
         }
         t.ok(root.scrollWidth <= wide, at + 'the page does not scroll sideways (' + root.scrollWidth + ' > ' + wide + ')');
         var g = inside('.mg-grid');
-        t.ok(Math.abs(g.width - g.height) < 1, at + 'the grid is square');
-        t.ok(g.width >= 190, at + 'the grid is big enough to tap (' + g.width + ' px)');
+        var unit = g.width / m.C;
+        t.ok(Math.abs(unit - g.height / m.R) < 0.5, at + 'the squares are square (' + g.width + ' by ' + g.height + ' px for ' + m.C + ' by ' + m.R + ')');
+        t.ok(unit >= 190 / Math.max(m.R, m.C) - 0.5, at + 'the squares are big enough to tap (' + unit + ' px)');
+        var sq = cells(page)[m.whites[0]].getBoundingClientRect();
+        t.ok(Math.abs(sq.width - sq.height) < 1.5, at + 'a square measures ' + sq.width + ' by ' + sq.height);
         inside('.mg-top'); inside('.mg-cluebar'); inside('.mg-lists');
         if (page.visible('.mg-kbd')) {
           var k = inside('.mg-kbd');
@@ -906,5 +915,74 @@ T.suite('minigrid', function () {
       frame.style.width = was[0];
       frame.style.height = was[1];
     }
+  });
+  });
+
+  /* ---------- grids that are not square ---------- */
+
+  test('a grid that is not square is drawn with its own rows and columns', async function (t) {
+    var s = await start(t, WIDE), page = s.page, m = s.m, P = s.P;
+    t.eq([P.rows, P.cols, P.size], [6, 8, undefined], 'the puzzle file gives rows and cols, not size');
+    t.eq([m.R, m.C], [6, 8]);
+    t.eq(P.grid, ['IFS#OMAR', 'NAILHOLE', 'ATLANTIC', 'THEVOICE', 'IONS#FIN', 'EMT##SAT']);
+    t.eq(m.across.map(function (e) { return e.num + ' ' + e.word; }),
+      ['1 IFS', '4 OMAR', '8 NAILHOLE', '10 ATLANTIC', '11 THEVOICE', '12 IONS', '13 FIN', '14 EMT', '15 SAT']);
+    t.eq(m.down.map(function (e) { return e.num + ' ' + e.word; }),
+      ['1 INATIE', '2 FATHOM', '3 SILENT', '4 OHNO', '5 MOTIFS', '6 ALICIA', '7 RECENT', '9 LAVS']);
+    t.eq(cells(page).length, 48);
+    t.eq(page.$('.mg-grid').getAttribute('aria-label'), 'Crossword grid, 8 wide by 6 tall');
+    t.eq(marked(page, 'mg-block'), [3, 36, 43, 44], 'black squares');
+    t.eq(cells(page).map(function (c) { var n = c.querySelector('.mg-num'); return n ? n.textContent : '#'; }),
+      m.sol.map(function (ch, i) { return !ch ? '#' : m.num[i] ? String(m.num[i]) : ''; }), 'clue numbers');
+    t.eq(page.texts('.mg-clue'), m.entries.map(function (e) { return norm(e.num + e.clue); }));
+    // Eight columns of six rows, laid out as squares.
+    var g = page.$('.mg-grid').getBoundingClientRect();
+    t.ok(Math.abs(g.width / 8 - g.height / 6) < 0.5, 'the grid is 8 squares by 6 (' + g.width + ' by ' + g.height + ' px)');
+    var first = cells(page)[0].getBoundingClientRect(), last = cells(page)[47].getBoundingClientRect();
+    t.ok(Math.abs(first.top - cells(page)[7].getBoundingClientRect().top) < 0.5, 'square 8 ends the first row');
+    t.ok(cells(page)[8].getBoundingClientRect().top > first.top + first.height / 2, 'square 9 starts the second row');
+    t.ok(last.right <= g.right + 0.5 && last.bottom <= g.bottom + 0.5, 'the last square is inside the grid');
+    t.eq(cells(page)[47].getAttribute('aria-label'), 'Row 6, column 8: blank');
+    // A Down word runs down a column of the wide grid, not every fifth square.
+    select(page, 3 * 8 + 3, 'D');
+    t.eq(label(page), '9D');
+    t.eq(marked(page, 'mg-in'), [11, 19, 27, 35], '9 Down is LAVS, four squares in column 4');
+    page.key('Home');
+    page.type('lavs');
+    t.eq(word(page, m.at.d[11]), 'LAVS');
+    t.eq(word(page, m.at.a[8]), '...L....', 'and it crosses 8 Across at its fourth letter');
+  });
+
+  test('a grid that is not square: progress is saved, solved, shared and shown again', async function (t) {
+    var s = await start(t, WIDE), page = s.page, m = s.m, c = freeze(page);
+    var key = 'minigrid:state:' + WIDE;
+    page.type('ifsomar');
+    var saved = t.store.get(key);
+    t.eq([saved.fill.length, saved.flag.length], [48, 48], 'one saved square per cell');
+    t.eq(saved.fill.slice(0, 8), ['I', 'F', 'S', '', 'O', 'M', 'A', 'R']);
+    await reload(page);
+    t.eq(word(page, m.across[0]) + word(page, m.across[1]), 'IFSOMAR', 'the letters come back after a reload');
+    c = freeze(page);
+    select(page, m.across[2].cells[0], 'A');
+    page.type(m.answer.slice(7, -1));
+    c.advance(125000);
+    page.key(m.answer.slice(-1));
+    t.eq(grid(page), m.sol);
+    t.ok(page.has('.mg-grid.mg-done.mg-win'), 'the grid celebrates');
+    var done = t.store.get('minigrid:done:' + WIDE);
+    t.eq([done.won, done.summary], [true, timer(page)]);
+    await page.waitFor('.su-modal', 4000, 'the end card');
+    t.eq(page.modalTitle(), 'Solved!');
+    var picture = squares(m, []);
+    t.eq(picture.split('\n').map(function (line) { return Array.from(line).length; }), [8, 8, 8, 8, 8, 8], 'six rows of eight squares');
+    t.eq(page.$('.minigrid-end-grid').textContent, picture);
+    var box = page.modal().getBoundingClientRect();
+    t.ok(box.left >= 0 && box.right <= page.doc.documentElement.clientWidth, 'the end card fits the screen');
+    page.clickText('Share', '.su-modal');
+    await page.waitToast(/Copied/);
+    t.eq(page.shared, ['Minigrid #' + (WIDE + 1) + ' · ' + timer(page) + '\n' + picture + '\nClean solve']);
+    page.closeModal();
+    await reload(page);
+    t.eq(grid(page), m.sol, 'a finished day shows its answers');
   });
 });

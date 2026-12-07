@@ -1,12 +1,17 @@
 """Minigrid builder: joins the frozen grids with the clue bank.
 
 Inputs (data/minigrid/):
-  puzzles.json  {"puzzles": [["#CAT#", ".....", ...], ...]}   frozen by data/minigrid/generate.py
-  clues.json    {"WORD": ["clue", "another clue", ...], ...}  written by hand
+  puzzles.json   {"puzzles": [["#CAT#", ".....", ...], ...]}   frozen by data/minigrid/generate.py;
+                 always 5x5 with rotationally symmetric blocks
+  handmade.json  {"puzzles": [["IFS#OMAR", ...], ...]}         optional, written by hand; any rectangle
+                 from 3 to 10 squares a side, symmetry not required. These follow the generated
+                 grids in day order.
+  clues.json     {"WORD": ["clue", "another clue", ...], ...}  written by hand
 
 Output, one per day:
   {"size": 5, "grid": ["##FIB", "SPACE", ...],          '#' = block; answers are read from the grid
    "across": [{"num": 1, "row": 0, "col": 2, "len": 3, "clue": "..."}], "down": [...]}
+A grid that is not square carries "rows" and "cols" in place of "size".
 
 The k-th time a word appears (in day order) it gets its k-th clue variant, so repeats read
 differently. Nothing is searched or generated here; this module only validates and joins, and it
@@ -15,10 +20,11 @@ refuses to build if anything is off.
 import json
 import re
 
-SIZE = 5
+SIZE = 5                # generated grids are SIZE x SIZE
+MIN_SIDE, MAX_SIDE = 3, 10   # hand-made grids: each side within this range
 MAX_USES = 4            # a word may appear at most this many times in the whole set
 MAX_CLUE_LEN = 64
-REQUIRE_SYMMETRY = True
+REQUIRE_SYMMETRY = True # generated grids only
 
 _SUFFIXES = ("s", "es", "d", "ed", "ing", "er", "y", "ly")
 # little words that may sit in a clue even when they are also an answer elsewhere in the grid
@@ -29,19 +35,20 @@ _GLUE = {"and", "the", "for", "but", "not", "are", "was", "has", "had", "its", "
 def _runs(rows):
     """Maximal runs of white cells: (direction, [(r, c), ...]) for 'A' then 'D'."""
     out = []
-    for r in range(SIZE):
+    nrows, ncols = len(rows), len(rows[0])
+    for r in range(nrows):
         run = []
-        for c in range(SIZE + 1):
-            if c < SIZE and rows[r][c] != "#":
+        for c in range(ncols + 1):
+            if c < ncols and rows[r][c] != "#":
                 run.append((r, c))
             else:
                 if run:
                     out.append(("A", run))
                 run = []
-    for c in range(SIZE):
+    for c in range(ncols):
         run = []
-        for r in range(SIZE + 1):
-            if r < SIZE and rows[r][c] != "#":
+        for r in range(nrows + 1):
+            if r < nrows and rows[r][c] != "#":
                 run.append((r, c))
             else:
                 if run:
@@ -50,15 +57,26 @@ def _runs(rows):
     return out
 
 
-def _grid_problems(rows):
-    """Crossword-rule violations for one grid (empty list = fine)."""
-    if not isinstance(rows, list) or len(rows) != SIZE or any(not isinstance(r, str) or len(r) != SIZE for r in rows):
+def _grid_problems(rows, handmade=False):
+    """Crossword-rule violations for one grid (empty list = fine).
+
+    Generated grids must be SIZE x SIZE and symmetric; hand-made ones may be any rectangle with
+    sides from MIN_SIDE to MAX_SIDE, symmetric or not."""
+    if not isinstance(rows, list) or not rows or any(not isinstance(r, str) for r in rows):
+        return ["grid must be a list of strings"]
+    nrows, ncols = len(rows), len(rows[0])
+    if any(len(r) != ncols for r in rows):
+        return ["grid rows are not all the same length"]
+    if handmade:
+        if not (MIN_SIDE <= nrows <= MAX_SIDE and MIN_SIDE <= ncols <= MAX_SIDE):
+            return ["grid is %dx%d; each side must be %d to %d" % (ncols, nrows, MIN_SIDE, MAX_SIDE)]
+    elif nrows != SIZE or ncols != SIZE:
         return ["grid must be %d strings of length %d" % (SIZE, SIZE)]
     probs = []
-    if any(not re.fullmatch(r"[A-Z#]{%d}" % SIZE, r) for r in rows):
+    if any(not re.fullmatch(r"[A-Z#]+", r) for r in rows):
         probs.append("grid may only contain A-Z and '#'")
         return probs
-    white = [(r, c) for r in range(SIZE) for c in range(SIZE) if rows[r][c] != "#"]
+    white = [(r, c) for r in range(nrows) for c in range(ncols) if rows[r][c] != "#"]
     if not white:
         return ["grid has no white cells"]
     for direction, cells in _runs(rows):
@@ -71,16 +89,16 @@ def _grid_problems(rows):
         r, c = todo.pop()
         for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = (r + dr, c + dc)
-            if n in seen or not (0 <= n[0] < SIZE and 0 <= n[1] < SIZE) or rows[n[0]][n[1]] == "#":
+            if n in seen or not (0 <= n[0] < nrows and 0 <= n[1] < ncols) or rows[n[0]][n[1]] == "#":
                 continue
             seen.add(n)
             todo.append(n)
     if len(seen) != len(white):
         probs.append("white cells are not all connected")
-    if REQUIRE_SYMMETRY:
-        for r in range(SIZE):
-            for c in range(SIZE):
-                if (rows[r][c] == "#") != (rows[SIZE - 1 - r][SIZE - 1 - c] == "#"):
+    if REQUIRE_SYMMETRY and not handmade:
+        for r in range(nrows):
+            for c in range(ncols):
+                if (rows[r][c] == "#") != (rows[nrows - 1 - r][ncols - 1 - c] == "#"):
                     probs.append("blocks are not rotationally symmetric")
                     break
             else:
@@ -92,11 +110,12 @@ def _grid_problems(rows):
 def _number(rows):
     """Standard crossword numbering. Returns (across, down) lists of entry dicts with 'answer'."""
     def white(r, c):
-        return 0 <= r < SIZE and 0 <= c < SIZE and rows[r][c] != "#"
+        return 0 <= r < nrows and 0 <= c < ncols and rows[r][c] != "#"
 
+    nrows, ncols = len(rows), len(rows[0])
     across, down, num = [], [], 0
-    for r in range(SIZE):
-        for c in range(SIZE):
+    for r in range(nrows):
+        for c in range(ncols):
             if not white(r, c):
                 continue
             starts_a = not white(r, c - 1) and white(r, c + 1)
@@ -168,13 +187,16 @@ def clue_gives_away(clue, answer):
 
 
 def build(data_dir, out_dir):
-    grids = json.loads((data_dir / "puzzles.json").read_text(encoding="utf-8"))["puzzles"]
+    grids = [(rows, False) for rows in json.loads((data_dir / "puzzles.json").read_text(encoding="utf-8"))["puzzles"]]
+    handmade_file = data_dir / "handmade.json"
+    if handmade_file.exists():
+        grids += [(rows, True) for rows in json.loads(handmade_file.read_text(encoding="utf-8"))["puzzles"]]
     clues = json.loads((data_dir / "clues.json").read_text(encoding="utf-8"))
     errors = []
 
     # ---- clue bank sanity
     for word, variants in clues.items():
-        if not re.fullmatch(r"[A-Z]{3,%d}" % SIZE, word):
+        if not re.fullmatch(r"[A-Z]{3,%d}" % MAX_SIDE, word):
             errors.append("clues.json: bad key %r" % word)
             continue
         if not isinstance(variants, list) or not variants:
@@ -194,8 +216,8 @@ def build(data_dir, out_dir):
 
     # ---- grids
     uses, seen_grids, parsed = {}, {}, []
-    for i, rows in enumerate(grids):
-        probs = _grid_problems(rows)
+    for i, (rows, handmade) in enumerate(grids):
+        probs = _grid_problems(rows, handmade)
         if probs:
             errors.extend("puzzle %d: %s" % (i, p) for p in probs)
             continue
@@ -208,8 +230,10 @@ def build(data_dir, out_dir):
         answers = [e["answer"] for e in across + down]
         if len(set(answers)) != len(answers):
             errors.append("puzzle %d: a word appears twice (%s)" % (i, " ".join(answers)))
-        if not 8 <= len(answers) <= 12:
-            errors.append("puzzle %d: %d clues (expected 8-12)" % (i, len(answers)))
+        # 8-12 clues for a 5x5; the same proportions for other shapes
+        fewest, most = len(rows) + len(rows[0]) - 2, len(rows) * len(rows[0]) // 2
+        if not fewest <= len(answers) <= most:
+            errors.append("puzzle %d: %d clues (expected %d-%d)" % (i, len(answers), fewest, most))
         parsed.append((i, rows, across, down))
         for a in answers:
             uses[a] = uses.get(a, 0) + 1
@@ -247,7 +271,9 @@ def build(data_dir, out_dir):
             for other in used_clues:
                 if other != word and other.lower() in toks and other.lower() not in _GLUE:
                     errors.append("puzzle %d: clue for %s (%r) contains another answer, %s" % (i, word, clue, other))
-        out.append({"size": SIZE, "grid": rows, "across": across, "down": down})
+        shape = {"size": len(rows)} if len(rows) == len(rows[0]) else {"rows": len(rows), "cols": len(rows[0])}
+        shape.update({"grid": rows, "across": across, "down": down})
+        out.append(shape)
 
     if errors:
         raise SystemExit("minigrid: %d problem(s)\n  " % len(errors) + "\n  ".join(errors[:200]))

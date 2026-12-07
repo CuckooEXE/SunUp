@@ -1,0 +1,6 @@
+{
+ "note": "Hand-made Minigrid grids; '#' is a block. Any rectangle from 3 to 10 squares a side, symmetric or not. They follow the generated grids (puzzles.json) in day order, and their clues live in clues.json like every other word.",
+ "puzzles": [
+  ["IFS#OMAR", "NAILHOLE", "ATLANTIC", "THEVOICE", "IONS#FIN", "EMT##SAT"]
+ ]
+}

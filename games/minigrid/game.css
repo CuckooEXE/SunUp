@@ -3,9 +3,14 @@
  */
 #game {
   /* Vertical budget on a phone: header ~66 + top row 40 + clue bar 54 + gaps/padding ~40 = 200,
-     plus the on-screen keyboard. Whatever height is left over is the grid (it is square). */
+     plus the on-screen keyboard. Whatever is left over (--mg-avw by --mg-avh) is the room for the
+     grid. --mg-size is the square box a 5×5 fills; other shapes get squares as big as the room
+     allows (see .mg-grid), never smaller or larger than they would be with their long side
+     spanning a 190px or 430px box. */
   --mg-kbd: 160px;
-  --mg-size: clamp(190px, min(100vw - 24px, 100vh - 200px - var(--mg-kbd)), 430px);
+  --mg-avw: calc(100vw - 24px);
+  --mg-avh: calc(100vh - 200px - var(--mg-kbd));
+  --mg-size: clamp(190px, min(var(--mg-avw), var(--mg-avh)), 430px);
   --mg-line: color-mix(in srgb, var(--ink) 50%, var(--surface));
   --mg-block: color-mix(in srgb, var(--ink) 88%, var(--surface));
   --mg-cell: var(--surface);
@@ -14,7 +19,7 @@
   padding: 10px 12px 28px;
 }
 @supports (height: 100dvh) {
-  #game { --mg-size: clamp(190px, min(100vw - 24px, 100dvh - 200px - var(--mg-kbd)), 430px); }
+  #game { --mg-avh: calc(100dvh - 200px - var(--mg-kbd)); }
 }
 @media (prefers-color-scheme: dark) {
   #game {
@@ -79,8 +84,12 @@
 
 /* ----- grid ----- */
 #game .mg-grid {
-  align-self: center; width: var(--mg-size); height: var(--mg-size);
-  display: grid; grid-template-columns: repeat(var(--mg-n, 5), 1fr); grid-template-rows: repeat(var(--mg-n, 5), 1fr);
+  /* --mg-cols, --mg-rows and --mg-span (the longer of the two) are set by game.js. --mg-unit is one square. */
+  --mg-unit: clamp(190px / var(--mg-span, 5),
+    min(var(--mg-avw) / var(--mg-cols, 5), var(--mg-avh) / var(--mg-rows, 5)),
+    430px / var(--mg-span, 5));
+  align-self: center; width: calc(var(--mg-unit) * var(--mg-cols, 5)); height: calc(var(--mg-unit) * var(--mg-rows, 5));
+  display: grid; grid-template-columns: repeat(var(--mg-cols, 5), 1fr); grid-template-rows: repeat(var(--mg-rows, 5), 1fr);
   gap: 1px; background: var(--mg-line); border: 2px solid var(--mg-line); border-radius: 8px; overflow: hidden;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
@@ -88,11 +97,11 @@
 #game .mg-cell {
   position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; background: var(--mg-cell);
   color: var(--ink); cursor: pointer; font-weight: 800; line-height: 1;
-  font-size: calc(var(--mg-size) / 8.5); -webkit-tap-highlight-color: transparent;
+  font-size: calc(var(--mg-unit) / 1.7); -webkit-tap-highlight-color: transparent;
 }
 #game .mg-cell.mg-block { background: var(--mg-block); cursor: default; }
 #game .mg-num {
-  position: absolute; top: 4%; left: 7%; font-size: max(9px, calc(var(--mg-size) / 30));
+  position: absolute; top: 4%; left: 7%; font-size: max(9px, calc(var(--mg-unit) / 6));
   font-weight: 700; color: var(--ink-2); line-height: 1;
 }
 #game .mg-letter { transform: translateY(8%); }
@@ -108,7 +117,7 @@
 }
 #game .mg-cell.mg-revealed::before {       /* corner flag on a revealed square */
   content: ""; position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid;
-  border-width: 0 calc(var(--mg-size) / 20) calc(var(--mg-size) / 20) 0;
+  border-width: 0 calc(var(--mg-unit) / 4) calc(var(--mg-unit) / 4) 0;
   border-color: transparent var(--near) transparent transparent;
 }
 #game .mg-grid.mg-done .mg-cell:not(.mg-block):not(.mg-in):not(.mg-cur) {
