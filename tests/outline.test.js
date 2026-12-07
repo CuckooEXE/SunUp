@@ -777,4 +777,946 @@ T.suite('outline', function () {
       t.eq(part.filter(function (code, i) { return !found[i]; }), [], 'silhouette files exist');
     }
   });
+
+  /* ================= bonus rounds (games/outline/bonus.js) ================= */
+
+  /* ---------- their rules, worked out here independently of bonus.js ---------- */
+
+  var BONUS = [['borders', 'Borders'], ['capital', 'Capital'], ['flag', 'Flag'], ['languages', 'Languages'], ['currency', 'Currency'],
+    ['population', 'Population'], ['gdp', 'GDP'], ['area', 'Area'], ['cities', 'Biggest city']];
+  var BANDS = {
+    population: [100000, 1000000, 5000000, 10000000, 25000000, 50000000, 100000000],
+    gdp: [1000, 2500, 5000, 10000, 20000, 40000, 80000],
+    area: [1000, 10000, 50000, 150000, 500000, 1000000, 2500000]
+  };
+  var BONUS_SQUARE = { good: '🟩', near: '🟨', miss: '⬛' };
+  function band(value, edges) { return edges.filter(function (e) { return value >= e; }).length; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  // The rounds a facts row can support, in the order they are offered.
+  function roundsFor(row) {
+    var own = arr(row.capital).some(function (n) { return fold(n) === fold(row.name); });
+    var can = {
+      borders: arr(row.borders).length > 0,
+      // No capital round where the gazetteer says the capital is the place itself and the country table disagrees.
+      capital: arr(row.capital).length > 0 && !(row.pin && fold(row.pin.name) === fold(row.name) && !own),
+      flag: row.flag === true,
+      languages: arr(row.languages).length > 0,
+      currency: arr(row.currencies).length > 0,
+      population: !!row.population && typeof row.population.value === 'number',
+      gdp: !!row.gdp && typeof row.gdp.value === 'number',
+      area: typeof row.area === 'number',
+      cities: arr(row.cities).length >= 3
+    };
+    return BONUS.filter(function (r) { return can[r[0]]; });
+  }
+  function bordersOutcome(found, total) { return found === total ? 'good' : found > 0 && found * 2 >= total ? 'near' : 'miss'; }
+  function isTwin(a, b) { return arr(a.flagTwins).indexOf(b.code) !== -1 || arr(b.flagTwins).indexOf(a.code) !== -1; }
+  function simple(name) { return /^[A-Za-z]+( [A-Za-z]+)*$/.test(name); }
+
+  /* ---------- data and driving ---------- */
+
+  var bonusCache = null;
+  function bonusData(t) {
+    if (!bonusCache) {
+      bonusCache = Promise.all([t.json('resources/outline/facts.json'), t.json('resources/outline/atlas.json')]).then(function (r) {
+        var byCode = {};
+        r[0].countries.forEach(function (c) { byCode[c.code] = c; });
+        return { rows: r[0].countries, byCode: byCode, sources: r[0].sources, atlas: r[1] };
+      });
+      bonusCache.catch(function () { bonusCache = null; });
+    }
+    return bonusCache;
+  }
+  // The first archive day whose answer's facts satisfy `want(row, facts)`; null if `optional` and there is none.
+  async function bonusDay(t, want, what, optional) {
+    var b = await bonusData(t), codes = await answers(t);
+    for (var n = 0; n < codes.length; n++) if (n !== t.realDay() && b.byCode[codes[n]] && want(b.byCode[codes[n]], b)) return n;
+    if (optional) return null;
+    throw new Error('no puzzle whose answer ' + what);
+  }
+  function hasAll(row) { return roundsFor(row).length === BONUS.length; }
+  // Win the day in one guess, shut the end card, and wait for the bonus rounds.
+  async function playedOut(t, day) {
+    var s = await start(t, day), b = await bonusData(t);
+    guess(s.page, s.target.name);
+    await s.page.waitFor('.su-modal', CARD, 'the end card');
+    s.page.closeModal();
+    await s.page.waitFor('.outline-tabs', 8000, 'the bonus rounds');
+    s.row = b.byCode[s.target.code];
+    s.facts = b;
+    return s;
+  }
+  // Forget the bonus rounds played so far and load the finished day again.
+  async function replay(t, s) {
+    var st = t.store.get('outline:state:' + s.day);
+    delete st.bonus;
+    t.store.set('outline:state:' + s.day, st);
+    await s.page.reload();
+    await s.page.waitFor('.outline-tabs', 8000, 'the bonus rounds');
+  }
+  function bonusState(t, day) { var st = t.store.get('outline:state:' + day); return st && st.bonus ? st.bonus : null; }
+  function roundState(t, day, id) { var b = bonusState(t, day); return b && b.r ? b.r[id] : undefined; }
+  function tabList(page) {
+    return page.$$('.outline-tab').map(function (el) {
+      var mark = el.querySelector('.outline-tab-mark');
+      return { id: el.getAttribute('data-round'), label: el.querySelector('span').textContent, mark: mark ? mark.textContent : '',
+        res: ['good', 'near', 'miss'].filter(function (k) { return el.classList.contains('outline-' + k); })[0] || null,
+        current: el.getAttribute('aria-current') === 'true' };
+    });
+  }
+  function tabOf(page, id) { return tabList(page).filter(function (x) { return x.id === id; })[0]; }
+  async function openRound(page, id) {
+    page.click('.outline-tab[data-round="' + id + '"]');
+    await page.waitFor(function () { return page.$('.outline-round').getAttribute('data-round') === id && page.has('.outline-round .outline-q'); }, 8000, 'the ' + id + ' round');
+  }
+  function choiceEls(page) { return page.$$('.outline-round .outline-choice'); }
+  function choiceIds(page) { return choiceEls(page).map(function (el) { return el.getAttribute('data-id'); }); }
+  function choice(page, id) { return choiceEls(page).filter(function (el) { return el.getAttribute('data-id') === String(id); })[0]; }
+  function pick(page, id) { choice(page, id).click(); }
+  function marked(page, id) {
+    var el = choice(page, id);
+    return ['right', 'wrong', 'near', 'picked'].filter(function (k) { return el.classList.contains('outline-' + k); })[0] || '';
+  }
+  function bonusGuess(page, name) {
+    page.fill('#outline-b-input', name);
+    page.submit('.outline-b-form');
+  }
+  function rounded(page) { return page.text('.outline-round .outline-result'); }
+  function sourced(page) { return page.text('.outline-round .outline-src'); }
+  // Where a place is on the capital map, in page pixels.
+  function mapPoint(page, lat, lon, unit) {
+    var svg = page.$('svg.outline-map-live');
+    var k = Number(/scale\(([0-9.eE+-]+),/.exec(svg.querySelector('g[transform]').getAttribute('transform'))[1]);
+    var p = svg.createSVGPoint();
+    p.x = lon / unit * k; p.y = -lat / unit;
+    p = p.matrixTransform(svg.getScreenCTM());
+    return { x: p.x, y: p.y };
+  }
+  function clickAt(page, sel, pt) {
+    page.$(sel).dispatchEvent(new page.win.MouseEvent('click', { bubbles: true, cancelable: true, view: page.win, clientX: pt.x, clientY: pt.y }));
+  }
+  // Rows that can be typed without any doubt about which country is meant, and are not `row` or next to it.
+  function strangers(b, row, n) {
+    var out = b.rows.filter(function (r) { return r.code !== row.code && arr(row.borders).indexOf(r.code) === -1 && simple(r.name) && !hasWord(row.name, r.name); });
+    if (out.length < n) throw new Error('not enough other countries');
+    var step = Math.floor(out.length / n);
+    return out.filter(function (_, i) { return i % step === 0; }).slice(0, n);
+  }
+  // Capital names that are not this country's.
+  function otherCapitals(b, row, n) {
+    var mine = arr(row.capital).concat(arr(row.capitalAlt)).map(fold), seen = {}, out = [];
+    b.rows.forEach(function (r) {
+      var name = arr(r.capital)[0];
+      if (!name || !simple(name) || mine.indexOf(fold(name)) !== -1 || seen[fold(name)]) return;
+      seen[fold(name)] = true;
+      out.push(name);
+    });
+    var step = Math.floor(out.length / n);
+    return out.filter(function (_, i) { return i % step === 0; }).slice(0, n);
+  }
+  function capitalShown(row) {
+    return row.capital.join(', ') + (arr(row.capitalAlt).length ? ' (also ' + row.capitalAlt.join(', ') + ')' : '');
+  }
+  function pinnable(row, b) {
+    var v = b.atlas.views[row.code], u = b.atlas.unit;
+    return roundsFor(row).some(function (r) { return r[0] === 'capital'; }) && !!row.pin && typeof row.area === 'number' && row.area >= 1000 &&
+      !!b.atlas.shapes[row.code] && !!v && Math.abs(row.pin.lon) < 170 &&
+      v.main[0] <= row.pin.lon / u && row.pin.lon / u <= v.main[2] && v.main[1] <= row.pin.lat / u && row.pin.lat / u <= v.main[3];
+  }
+
+  /* ---------- when they appear ---------- */
+
+  T.test('bonus: nothing until the day is over; then a tab for every round, after a loss too', async function (t) {
+    var day = await bonusDay(t, hasAll, 'has every bonus round');
+    var s = await start(t, day), page = s.page, b = await bonusData(t), row = b.byCode[s.target.code], list = wrongs(s, 6);
+    t.ok(!page.has('.outline-bonus'), 'no bonus rounds at the start');
+    for (var i = 0; i < 5; i++) guess(page, list[i].name);
+    await page.sleep(300);
+    t.ok(!page.has('.outline-bonus') && !page.has('.outline-bonus-host'), 'none with a guess to go');
+    guess(page, list[5].name);
+    await page.waitFor('.su-modal', CARD, 'the end card');
+    page.closeModal();
+    await page.waitFor('.outline-tabs', 8000, 'the bonus rounds');
+    var done = t.store.get('outline:done:' + day);
+    t.eq(page.text('.outline-bonus h2'), 'Bonus rounds');
+    t.eq(page.text('.outline-bonus-score'), '9 optional rounds about ' + row.name);
+    t.eq(tabList(page).map(function (x) { return [x.id, x.label]; }), BONUS);
+    t.eq(tabList(page).filter(function (x) { return x.current; }).map(function (x) { return x.id; }), ['borders'], 'the first round is open');
+    t.ok(tabList(page).every(function (x) { return !x.mark && !x.res; }), 'no round is marked yet');
+    t.ok(page.has('#outline-b-input') && !page.has('#outline-input'), 'the only name box is the bonus round\'s');
+    // Playing a round leaves the day's result alone.
+    await openRound(page, 'currency');
+    pick(page, row.currencies[0].code);
+    t.eq(tabOf(page, 'currency').res, 'good');
+    t.eq(t.store.get('outline:done:' + day), done, 'the recorded result is untouched');
+    t.eq(saved(t, day), codes(list), 'the guesses are still saved');
+    t.eq(t.store.get('outline:stats'), null);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  T.test('bonus: rounds the data cannot support are left out', async function (t) {
+    var b = await bonusData(t), all = await answers(t);
+    var fewest = BONUS.length;
+    all.forEach(function (code) { if (b.byCode[code]) fewest = Math.min(fewest, roundsFor(b.byCode[code]).length); });
+    t.ok(fewest >= 1, 'every answer has at least one round');
+    var days = [
+      await bonusDay(t, function (r) { return roundsFor(r).length === fewest; }, 'has the fewest rounds'),
+      await bonusDay(t, function (r) { return arr(r.capital).length > 0 && roundsFor(r).every(function (x) { return x[0] !== 'capital'; }); }, 'is its own capital', true),
+      await bonusDay(t, function (r) { return !arr(r.borders).length && roundsFor(r).length >= 5; }, 'is an island')
+    ].filter(function (d, i, a) { return d !== null && a.indexOf(d) === i; });
+    for (var i = 0; i < days.length; i++) {
+      var s = await playedOut(t, days[i]), want = roundsFor(s.row);
+      t.eq(tabList(s.page).map(function (x) { return x.label; }), want.map(function (r) { return r[1]; }), 'rounds offered for ' + s.row.name);
+      t.eq(s.page.text('.outline-bonus-score'), want.length + (want.length === 1 ? ' optional round about ' : ' optional rounds about ') + s.row.name);
+      t.eq(s.page.$('.outline-round').getAttribute('data-round'), want[0][0]);
+      t.eq(s.page.errors, []);
+    }
+  }, { timeout: 60000 });
+
+  /* ---------- borders ---------- */
+
+  T.test('bonus borders: naming every neighbour, with the map and the list in step', async function (t) {
+    var day = await bonusDay(t, function (r, b) {
+      var v = b.atlas.views[r.code];
+      return arr(r.borders).length >= 3 && arr(r.borders).length <= 6 && v && v.near && arr(v.pins).filter(function (p) { return p.length === 3; }).length === r.borders.length &&
+        r.borders.every(function (c) { return simple(b.byCode[c].name); });
+    }, 'has three to six neighbours on the map');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts, n = row.borders.length, name = row.name;
+    await page.waitFor('.outline-round svg.outline-map', 8000, 'the neighbour map');
+    t.eq(page.text('.outline-q'), n + ' countries border ' + name + '. Name them.');
+    t.eq(page.texts('.outline-pin text').map(Number).sort(function (x, y) { return x - y; }), row.borders.map(function (_, i) { return i + 1; }), 'one numbered pin per neighbour');
+    t.eq(page.$$('.outline-map-nb').length, row.borders.filter(function (c) { return b.atlas.shapes[c]; }).length, 'every neighbour with an outline is drawn');
+    t.eq(page.$$('.outline-map-home').length, 1);
+    t.eq(page.texts('.outline-nb-row .outline-nb-name'), row.borders.map(function () { return '?'; }), 'no neighbour is named');
+    t.ok(!page.has('.outline-nb-row[data-code]'), 'and none is in the markup');
+    row.borders.forEach(function (c) {
+      if (!hasWord(name, b.byCode[c].name)) t.ok(!hasWord(page.$('.outline-bonus').textContent, b.byCode[c].name), b.byCode[c].name + ' is not given away');
+    });
+    t.eq(page.text('.outline-lives'), '0 of ' + n + ' found · 3 misses left');
+
+    bonusGuess(page, name);
+    await page.waitToast(/itself/);
+    t.eq(page.text('.outline-lives'), '0 of ' + n + ' found · 3 misses left', 'naming the country itself costs nothing');
+    var far = strangers(b, row, 1)[0];
+    bonusGuess(page, far.name.toLowerCase());
+    await page.waitToast(new RegExp(far.name + ' does not border ' + name));
+    t.eq(page.text('.outline-lives'), '0 of ' + n + ' found · 2 misses left');
+    t.eq(page.text('.outline-wrongs'), 'Not neighbours: ' + far.name);
+    bonusGuess(page, far.name);
+    await page.waitToast(/Already guessed/);
+    t.eq(page.text('.outline-lives'), '0 of ' + n + ' found · 2 misses left', 'a repeat costs nothing');
+
+    var first = row.borders[0];
+    bonusGuess(page, b.byCode[first].name.toUpperCase());
+    var hitRow = page.$('.outline-nb-row[data-code="' + first + '"]');
+    t.ok(hitRow && hitRow.classList.contains('outline-good'), 'the neighbour is filled in');
+    t.eq(hitRow.querySelector('.outline-nb-name').textContent, b.byCode[first].name);
+    t.eq(page.texts('.outline-pin.outline-map-hit text'), [hitRow.querySelector('.outline-nb-n').textContent], 'the pin with the same number lights up');
+    t.eq(page.$$('.outline-map-nb.outline-map-hit').length, 1);
+    t.eq(page.text('.outline-lives'), '1 of ' + n + ' found · 2 misses left');
+    t.eq(roundState(t, day, 'borders'), { hits: [first], misses: [far.code] });
+    t.ok(!tabOf(page, 'borders').res, 'the round is still open');
+
+    row.borders.slice(1).forEach(function (c) { bonusGuess(page, b.byCode[c].name); });
+    t.eq(rounded(page), 'Right. ' + n + ' of ' + n + ' found.');
+    t.eq(sourced(page), 'Source: mledoze/countries (borders), Natural Earth (map)');
+    t.eq([tabOf(page, 'borders').res, tabOf(page, 'borders').mark], ['good', '✓']);
+    t.ok(!page.has('#outline-b-input') && !page.has('.outline-giveup'), 'nothing more to type');
+    t.eq(page.$$('.outline-nb-row.outline-good').length, n);
+    t.eq(page.texts('.outline-nb-row .outline-nb-name').slice().sort(), row.borders.map(function (c) { return b.byCode[c].name; }).sort());
+    t.eq(roundState(t, day, 'borders').res, 'good');
+    t.eq(page.text('.outline-bonus-score'), '1 of ' + roundsFor(row).length + ' right');
+    t.eq(page.text('.outline-next'), 'Next: ' + roundsFor(row)[1][1]);
+    page.click('.outline-next');
+    t.eq(page.$('.outline-round').getAttribute('data-round'), roundsFor(row)[1][0]);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  T.test('bonus borders: three misses end the round, and "Show the rest" gives up', async function (t) {
+    var day = await bonusDay(t, function (r, b) { return arr(r.borders).length >= 3 && r.borders.every(function (c) { return simple(b.byCode[c].name); }); }, 'has three neighbours');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts, n = row.borders.length;
+    await page.waitFor('#outline-b-input', 8000, 'the neighbour box');
+    var wrong = strangers(b, row, 3);
+    bonusGuess(page, b.byCode[row.borders[0]].name);
+    bonusGuess(page, wrong[0].name);
+    bonusGuess(page, wrong[1].name);
+    t.eq(page.text('.outline-lives'), '1 of ' + n + ' found · 1 miss left');
+    bonusGuess(page, wrong[2].name);
+    var out = bordersOutcome(1, n);
+    t.eq(rounded(page), (out === 'near' ? 'Close. ' : 'Not this time. ') + '1 of ' + n + ' found.');
+    t.eq(tabOf(page, 'borders').res, out);
+    t.eq(page.$$('.outline-nb-row.outline-good').length, 1);
+    t.eq(page.$$('.outline-nb-row.outline-miss').length, n - 1, 'the ones not found are shown as missed');
+    t.eq(page.texts('.outline-nb-row .outline-nb-name').slice().sort(), row.borders.map(function (c) { return b.byCode[c].name; }).sort(), 'every neighbour is named at the end');
+    t.eq(page.text('.outline-wrongs'), 'Not neighbours: ' + wrong.map(function (c) { return c.name; }).join(', '));
+    t.eq(roundState(t, day, 'borders'), { hits: [row.borders[0]], misses: codes(wrong), res: out });
+
+    await replay(t, s);
+    await page.waitFor('.outline-giveup', 8000, 'the give-up button');
+    t.eq(page.text('.outline-giveup'), 'Show the rest');
+    page.click('.outline-giveup');
+    t.eq(rounded(page), 'Not this time. 0 of ' + n + ' found.');
+    t.eq([tabOf(page, 'borders').res, tabOf(page, 'borders').mark], ['miss', '✗']);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  T.test('bonus borders: one neighbour is asked for in the singular, and a country off the map still plays', async function (t) {
+    var one = await bonusDay(t, function (r, b) { return arr(r.borders).length === 1 && simple(b.byCode[r.borders[0]].name); }, 'has one neighbour');
+    var s = await playedOut(t, one), page = s.page;
+    await page.waitFor('#outline-b-input', 8000, 'the neighbour box');
+    t.eq(page.text('.outline-q'), 'One country borders ' + s.row.name + '. Which?');
+    bonusGuess(page, s.facts.byCode[s.row.borders[0]].name);
+    t.eq(rounded(page), 'Right. 1 of 1 found.');
+
+    var bare = await bonusDay(t, function (r, b) {
+      var v = b.atlas.views[r.code];
+      return arr(r.borders).length > 0 && !(b.atlas.shapes[r.code] && v && v.near) && simple(b.byCode[r.borders[0]].name);
+    }, 'has neighbours but no map', true);
+    if (bare === null) { t.log('every country with neighbours has a map'); return; }
+    s = await playedOut(t, bare); page = s.page;
+    await page.waitFor('#outline-b-input', 8000, 'the neighbour box');
+    t.ok(!page.has('.outline-round svg.outline-map'), 'no map is drawn');
+    t.eq(page.$$('.outline-nb-row').length, s.row.borders.length);
+    bonusGuess(page, s.facts.byCode[s.row.borders[0]].name);
+    t.eq(page.$$('.outline-nb-row.outline-good').length, 1);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  /* ---------- capital ---------- */
+
+  T.test('bonus capital: named, then pinned on the map', async function (t) {
+    var day = await bonusDay(t, pinnable, 'has a capital that can be pinned');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts, unit = b.atlas.unit;
+    await openRound(page, 'capital');
+    t.eq(page.text('.outline-q'), 'What is the capital of ' + row.name + '?');
+    t.eq(page.text('.outline-lives'), '3 guesses left');
+    t.ok(!hasWord(page.$('.outline-round').textContent, row.capital[0]) || hasWord(row.name, row.capital[0]), 'the capital is not given away');
+    var other = otherCapitals(b, row, 1)[0];
+    bonusGuess(page, other);
+    await page.waitToast(new RegExp(other + ' is not it'));
+    t.eq(page.text('.outline-lives'), '2 guesses left');
+    t.eq(page.texts('.outline-try span:first-child'), [other]);
+    t.ok(page.$('.outline-try').classList.contains('outline-miss'));
+    bonusGuess(page, other);
+    await page.waitToast(/Already guessed/);
+    t.eq(page.text('.outline-lives'), '2 guesses left');
+
+    bonusGuess(page, fold(row.capital[0]));
+    await page.waitFor('svg.outline-map-live', 8000, 'the map to pin');
+    t.eq(page.text('.outline-capital'), capitalShown(row));
+    t.ok(!page.has('#outline-b-input'), 'no more naming');
+    t.eq(page.$$('.outline-try.outline-good').length, 1);
+    t.ok(!tabOf(page, 'capital').res, 'the round waits for the pin');
+    t.eq(roundState(t, day, 'capital').tries, [fold(other), fold(row.capital[0])], 'both guesses are saved');
+    t.ok(page.$('.outline-confirm').disabled, 'nothing to confirm before a pin is placed');
+    t.ok(!page.has('.outline-pin-mine') && !page.has('.outline-pin-true'), 'the map does not show where the capital is');
+
+    clickAt(page, 'svg.outline-map-live', mapPoint(page, row.pin.lat, row.pin.lon, unit));
+    t.eq(page.$$('.outline-pin-mine').length, 1);
+    t.ok(!page.$('.outline-confirm').disabled);
+    t.ok(!tabOf(page, 'capital').res, 'placing a pin is not final');
+    page.click('.outline-confirm');
+    var st = roundState(t, day, 'capital');
+    t.ok(Math.abs(st.pin[0] - row.pin.lat) < 0.2 && Math.abs(st.pin[1] - row.pin.lon) < 0.2, 'the pin landed where it was put (' + st.pin + ')');
+    t.ok(st.km <= 20 && st.close === true && st.res === 'good', 'a pin on the spot is right (' + st.km + ' km)');
+    t.match(rounded(page), new RegExp('^Right\\. Your pin was [0-9,]+ km from '));
+    t.includes(rounded(page), ' km from ' + row.pin.name + '.');
+    t.eq(sourced(page), 'Source: mledoze/countries (capital), GeoNames (location), Natural Earth (map)');
+    t.eq([page.$$('.outline-pin-mine').length, page.$$('.outline-pin-true').length, page.$$('.outline-pin-gap').length], [1, 1, 1]);
+    t.ok(!page.has('svg.outline-map-live') && !page.has('.outline-confirm'), 'the map is no longer live');
+    t.eq(tabOf(page, 'capital').res, 'good');
+
+    // A pin in the far corner, after giving up on the name.
+    await replay(t, s);
+    await openRound(page, 'capital');
+    page.click('.outline-giveup');
+    await page.waitFor('svg.outline-map-live', 8000, 'the map to pin');
+    t.eq(page.text('.outline-capital'), capitalShown(row), 'giving up shows the capital');
+    var at = mapPoint(page, row.pin.lat, row.pin.lon, unit), box = page.$('svg.outline-map-live').getBoundingClientRect();
+    var corner = [[box.left + 3, box.top + 3], [box.right - 3, box.top + 3], [box.left + 3, box.bottom - 3], [box.right - 3, box.bottom - 3]]
+      .map(function (c) { return { x: c[0], y: c[1] }; })
+      .sort(function (p, q) { return Math.hypot(q.x - at.x, q.y - at.y) - Math.hypot(p.x - at.x, p.y - at.y); })[0];
+    clickAt(page, 'svg.outline-map-live', corner);
+    page.click('.outline-confirm');
+    st = roundState(t, day, 'capital');
+    var km = greatCircleKm({ lat: st.pin[0], lon: st.pin[1] }, row.pin), view = b.atlas.views[row.code].main;
+    var limit = Math.max(50, 0.15 * greatCircleKm({ lat: view[1] * unit, lon: view[0] * unit }, { lat: view[3] * unit, lon: view[2] * unit }));
+    t.ok(Math.abs(st.km - km) <= 1, 'the distance is the great-circle distance (' + st.km + ' km, expected ' + Math.round(km) + ')');
+    t.includes(rounded(page), 'Your pin was ' + commas(st.km) + ' km from ' + row.pin.name + '.');
+    if (Math.abs(km - limit) > 2) {
+      t.eq(st.close, km <= limit, 'close means within ' + Math.round(limit) + ' km here');
+      t.eq(st.res, km <= limit ? 'near' : 'miss', 'unnamed, so the pin alone decides');
+    }
+
+    // Arrow keys place and move the pin; Enter confirms.
+    await replay(t, s);
+    await openRound(page, 'capital');
+    bonusGuess(page, row.capital[0]);
+    await page.waitFor('svg.outline-map-live', 8000, 'the map to pin');
+    t.eq(page.$('svg.outline-map-live').getAttribute('tabindex'), '0', 'the map can be reached with the keyboard');
+    page.key('ArrowRight', 'svg.outline-map-live');
+    t.eq(page.$$('.outline-pin-mine').length, 1);
+    var x0 = Number(page.$('.outline-pin-mine').getAttribute('cx'));
+    page.key('ArrowLeft', 'svg.outline-map-live');
+    page.key('ArrowLeft', 'svg.outline-map-live');
+    t.ok(Number(page.$('.outline-pin-mine').getAttribute('cx')) < x0, 'the pin moves west');
+    page.key('Enter', 'svg.outline-map-live');
+    t.includes(['good', 'near'], roundState(t, day, 'capital').res, 'named, so at least close');
+
+    // Skipping the map leaves the name to decide.
+    await replay(t, s);
+    await openRound(page, 'capital');
+    page.click('.outline-giveup');
+    await page.waitFor('svg.outline-map-live', 8000, 'the map to pin');
+    page.clickText('Skip the map', '.outline-round');
+    t.eq(rounded(page), 'Not this time. The capital is ' + row.capital[0] + '.');
+    t.eq(sourced(page), 'Source: mledoze/countries (capital)');
+    t.eq(tabOf(page, 'capital').res, 'miss');
+    t.eq(page.errors, []);
+  }, { timeout: 90000 });
+
+  T.test('bonus capital: a small country is only named; three wrong names end it', async function (t) {
+    var day = await bonusDay(t, function (r) {
+      return roundsFor(r).some(function (x) { return x[0] === 'capital'; }) && typeof r.area === 'number' && r.area < 1000;
+    }, 'is too small to pin a capital on');
+    var s = await playedOut(t, day), page = s.page, row = s.row;
+    await openRound(page, 'capital');
+    bonusGuess(page, row.capital[0]);
+    t.eq(rounded(page), 'Right. You named it.');
+    t.ok(!page.has('.outline-round svg.outline-map'), 'no map for a country this small');
+    t.eq(tabOf(page, 'capital').res, 'good');
+
+    await replay(t, s);
+    await openRound(page, 'capital');
+    var wrong = otherCapitals(s.facts, row, 3);
+    bonusGuess(page, wrong[0]);
+    bonusGuess(page, wrong[1]);
+    t.eq(page.text('.outline-lives'), '1 guess left');
+    t.ok(!page.has('.outline-capital'), 'not revealed with a guess to go');
+    bonusGuess(page, wrong[2]);
+    t.eq(page.text('.outline-capital'), capitalShown(row));
+    t.eq(rounded(page), 'Not this time. The capital is ' + row.capital[0] + '.');
+    t.eq(page.texts('.outline-try span:first-child'), wrong);
+    t.eq(tabOf(page, 'capital').res, 'miss');
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  /* ---------- flag ---------- */
+
+  T.test('bonus flag: eight flags, no look-alikes, three picks', async function (t) {
+    var day = await bonusDay(t, function (r) { return r.flag === true && arr(r.flagTwins).length > 0; }, 'has a flag with a look-alike');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts;
+    await openRound(page, 'flag');
+    t.eq(page.text('.outline-q'), 'Which flag is ' + row.name + '’s?');
+    var ids = choiceIds(page);
+    t.eq(ids.length, 8);
+    t.eq(ids.filter(function (c, i) { return ids.indexOf(c) === i; }).length, 8, 'eight different flags');
+    t.includes(ids, row.code);
+    ids.forEach(function (x, i) {
+      t.ok(b.byCode[x].flag === true, x + ' has a flag of its own');
+      ids.slice(i + 1).forEach(function (y) { t.ok(!isTwin(b.byCode[x], b.byCode[y]), 'the flags of ' + x + ' and ' + y + ' are not look-alikes'); });
+    });
+    await page.waitFor(function () { return page.$$('.outline-flag').every(function (img) { return img.complete && img.naturalWidth > 0; }); }, 8000, 'the flag pictures');
+    t.eq(page.$$('.outline-flag').map(function (img) { return img.getAttribute('alt'); }), ids.map(function () { return ''; }));
+    t.eq(choiceEls(page).map(function (el) { return el.getAttribute('aria-label'); }), ids.map(function (_, i) { return 'Flag ' + (i + 1); }), 'no flag is labelled with its country');
+    t.ok(!page.has('.outline-flag-name'));
+    t.eq(page.text('.outline-lives'), '3 picks left');
+
+    var wrong = ids.filter(function (c) { return c !== row.code; });
+    pick(page, wrong[0]);
+    t.eq(marked(page, wrong[0]), 'wrong');
+    t.ok(choice(page, wrong[0]).disabled);
+    t.eq(page.texts('.outline-flag-name'), [b.byCode[wrong[0]].name], 'a wrong pick is named');
+    t.eq(choice(page, wrong[0]).getAttribute('aria-label'), 'Flag of ' + b.byCode[wrong[0]].name);
+    t.eq(marked(page, row.code), '', 'the right one is not shown yet');
+    t.eq(page.text('.outline-lives'), '2 picks left');
+    await page.reload();
+    await page.waitFor('.outline-round .outline-choice', 8000, 'the flag round');
+    t.eq(page.$('.outline-round').getAttribute('data-round'), 'flag', 'the round that was open is open again');
+    t.eq(choiceIds(page), ids, 'the same flags in the same places');
+    t.eq(marked(page, wrong[0]), 'wrong');
+    pick(page, row.code);
+    t.eq(rounded(page), 'Close. Found on pick 2.');
+    t.eq(sourced(page), 'Source: Flagpedia');
+    t.eq(marked(page, row.code), 'right');
+    t.eq(page.texts('.outline-flag-name'), ids.map(function (c) { return b.byCode[c].name; }), 'every flag is named at the end');
+    t.ok(choiceEls(page).every(function (el) { return el.disabled; }));
+    t.eq(roundState(t, day, 'flag'), { picks: [wrong[0], row.code], res: 'near' });
+    t.eq([tabOf(page, 'flag').res, tabOf(page, 'flag').mark], ['near', '≈']);
+
+    await replay(t, s);
+    await openRound(page, 'flag');
+    t.eq(choiceIds(page), ids);
+    pick(page, row.code);
+    t.eq(rounded(page), 'Right. Found on pick 1.');
+    t.eq(tabOf(page, 'flag').res, 'good');
+
+    await replay(t, s);
+    await openRound(page, 'flag');
+    pick(page, wrong[0]); pick(page, wrong[1]);
+    t.eq(page.text('.outline-lives'), '1 pick left');
+    pick(page, wrong[2]);
+    t.eq(rounded(page), 'Not this time. It is the one marked.');
+    t.eq(marked(page, row.code), 'right');
+    t.eq(wrong.slice(0, 3).map(function (c) { return marked(page, c); }), ['wrong', 'wrong', 'wrong']);
+    t.eq(tabOf(page, 'flag').res, 'miss');
+    t.eq(page.errors, []);
+  }, { timeout: 60000 });
+
+  /* ---------- languages ---------- */
+
+  T.test('bonus languages: pick the official ones, then check', async function (t) {
+    var day = await bonusDay(t, function (r) { return arr(r.languages).length >= 4; }, 'has four official languages');
+    var s = await playedOut(t, day), page = s.page, row = s.row, want = 3;
+    await openRound(page, 'languages');
+    t.eq(page.text('.outline-q'), 'Which 3 of these are official languages of ' + row.name + '?');
+    var ids = choiceIds(page), ask = row.languages.slice(0, 3);
+    t.eq(ids.length, 8);
+    t.eq(ids.filter(function (c, i) { return ids.indexOf(c) === i; }).length, 8);
+    ask.forEach(function (n) { t.includes(ids, n); });
+    var wrong = ids.filter(function (n) { return ask.indexOf(n) === -1; });
+    wrong.forEach(function (n) { t.ok(row.languages.indexOf(n) === -1, n + ' is not one of the country\'s languages'); });
+    t.ok(page.$('.outline-check').disabled, 'nothing to check yet');
+
+    pick(page, wrong[0]); pick(page, ask[0]);
+    t.ok(page.$('.outline-check').disabled, 'two picked: one more to go');
+    pick(page, ask[1]);
+    t.ok(!page.$('.outline-check').disabled);
+    t.eq(ids.filter(function (n) { return choice(page, n).getAttribute('aria-pressed') === 'true'; }).sort(), [wrong[0], ask[0], ask[1]].sort());
+    pick(page, ask[2]);
+    await page.waitToast(/Pick 3 only/);
+    t.eq(choice(page, ask[2]).getAttribute('aria-pressed'), 'false', 'a fourth pick is refused');
+    pick(page, wrong[0]);
+    t.eq(marked(page, wrong[0]), '', 'a pick can be taken back');
+    t.ok(page.$('.outline-check').disabled);
+    pick(page, ask[2]);
+    t.ok(!tabOf(page, 'languages').res, 'nothing is decided until Check');
+    page.click('.outline-check');
+    t.eq(rounded(page), 'Right. 3 of 3 right. ' + row.name + ' has ' + row.languages.length + ' in all: ' + row.languages.join(', ') + '.');
+    t.eq(sourced(page), 'Source: mledoze/countries (official languages)');
+    t.eq(ask.map(function (n) { return marked(page, n); }), ['right', 'right', 'right']);
+    t.eq(tabOf(page, 'languages').res, 'good');
+
+    await replay(t, s);
+    await openRound(page, 'languages');
+    pick(page, wrong[0]); pick(page, wrong[1]); pick(page, ask[0]);
+    page.click('.outline-check');
+    t.match(rounded(page), /^Close\. 1 of 3 right\./);
+    t.eq([marked(page, wrong[0]), marked(page, wrong[1]), marked(page, ask[0]), marked(page, ask[1])], ['wrong', 'wrong', 'right', 'right'], 'wrong picks and all the right answers are shown');
+    t.eq(tabOf(page, 'languages').res, 'near');
+
+    await replay(t, s);
+    await openRound(page, 'languages');
+    pick(page, wrong[0]); pick(page, wrong[1]); pick(page, wrong[2]);
+    page.click('.outline-check');
+    t.match(rounded(page), /^Not this time\. 0 of 3 right\./);
+    t.eq(tabOf(page, 'languages').res, 'miss');
+    t.eq(page.errors, []);
+  }, { timeout: 60000 });
+
+  T.test('bonus languages: with one official language there are two tries', async function (t) {
+    var day = await bonusDay(t, function (r) { return arr(r.languages).length === 1; }, 'has one official language');
+    var s = await playedOut(t, day), page = s.page, row = s.row, lang = row.languages[0];
+    await openRound(page, 'languages');
+    t.eq(page.text('.outline-q'), 'Which of these is an official language of ' + row.name + '?');
+    t.ok(!page.has('.outline-check'), 'no Check button for a single pick');
+    var ids = choiceIds(page), wrong = ids.filter(function (n) { return n !== lang; });
+    t.includes(ids, lang);
+    t.ok(ids.length >= 4 && ids.length <= 8, ids.length + ' options');
+    pick(page, wrong[0]);
+    t.eq(marked(page, wrong[0]), 'wrong');
+    t.ok(choice(page, wrong[0]).disabled && !tabOf(page, 'languages').res, 'one more try');
+    pick(page, lang);
+    t.eq(rounded(page), 'Close. It is ' + lang + '.');
+    t.eq(tabOf(page, 'languages').res, 'near');
+    await replay(t, s);
+    await openRound(page, 'languages');
+    pick(page, lang);
+    t.eq(rounded(page), 'Right. It is ' + lang + '.');
+    await replay(t, s);
+    await openRound(page, 'languages');
+    pick(page, wrong[0]); pick(page, wrong[1]);
+    t.eq(rounded(page), 'Not this time. It is ' + lang + '.');
+    t.eq(marked(page, lang), 'right');
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  /* ---------- one-pick rounds ---------- */
+
+  T.test('bonus currency and biggest city: one pick each', async function (t) {
+    var day = await bonusDay(t, function (r) { return arr(r.currencies).length > 0 && arr(r.cities).length >= 3; }, 'has a currency and cities');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts, mine = row.currencies[0];
+    await openRound(page, 'currency');
+    t.eq(page.text('.outline-q'), 'Which currency does ' + row.name + ' use?');
+    var ids = choiceIds(page);
+    t.eq(ids.length, 4);
+    t.includes(ids, mine.code);
+    ids.filter(function (c) { return c !== mine.code; }).forEach(function (c) {
+      t.ok(row.currencies.every(function (m) { return m.code !== c; }), c + ' is not one of the country\'s currencies');
+    });
+    var names = page.texts('.outline-round .outline-choice');
+    t.eq(names.filter(function (n, i) { return names.indexOf(n) === i; }).length, 4, 'four different names');
+    var also = row.currencies.slice(1).map(function (c) { return c.name; });
+    var fact = mine.name + ' (' + mine.code + ').' + (also.length ? ' Also used: ' + also.join(', ') + '.' : '');
+    var other = ids.filter(function (c) { return c !== mine.code; })[0];
+    pick(page, other);
+    t.eq(rounded(page), 'Not this time. ' + fact);
+    t.eq(sourced(page), 'Source: mledoze/countries (currencies)');
+    t.eq([marked(page, other), marked(page, mine.code)], ['wrong', 'right']);
+    t.ok(choiceEls(page).every(function (el) { return el.disabled; }), 'one pick only');
+    t.eq(roundState(t, day, 'currency'), { pick: other, res: 'miss' });
+
+    await openRound(page, 'cities');
+    t.eq(page.text('.outline-q'), 'Which of these is the most populous city in ' + row.name + '?');
+    var top = row.cities.slice().sort(function (x, y) { return y[1] - x[1]; })[0];
+    t.eq(choiceIds(page).slice().sort(), row.cities.map(function (c) { return c[0]; }).sort());
+    t.ok(!page.has('.outline-round .outline-sub'), 'populations are hidden until the pick');
+    pick(page, top[0]);
+    t.eq(rounded(page), 'Right. ' + top[0] + ', with ' + commas(top[1]) + ' people.');
+    t.eq(sourced(page), 'Source: GeoNames (city populations)');
+    t.eq(page.texts('.outline-round .outline-sub').slice().sort(), row.cities.map(function (c) { return commas(c[1]); }).sort(), 'every city\'s population is shown afterwards');
+    t.eq(marked(page, top[0]), 'right');
+    t.eq(tabOf(page, 'cities').res, 'good');
+
+    await replay(t, s);
+    await openRound(page, 'currency');
+    t.eq(choiceIds(page), ids, 'the same options in the same order');
+    pick(page, mine.code);
+    t.eq(rounded(page), 'Right. ' + fact);
+    await openRound(page, 'cities');
+    var small = row.cities.filter(function (c) { return c[0] !== top[0]; })[0];
+    pick(page, small[0]);
+    t.match(rounded(page), /^Not this time\. /);
+    t.eq([marked(page, small[0]), marked(page, top[0])], ['wrong', 'right']);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  T.test('bonus population, GDP and area: the right band, the one next to it, and a far one', async function (t) {
+    var day = await bonusDay(t, function (r) {
+      return r.population && r.gdp && Number.isInteger(r.area) && ['population', 'gdp', 'area'].every(function (id) {
+        var at = band(id === 'area' ? r.area : r[id].value, BANDS[id]);
+        return at >= 1 && at <= 6;            // room for a neighbouring band on either side
+      });
+    }, 'has population, GDP and area in the middle bands');
+    var s = await playedOut(t, day), page = s.page, row = s.row;
+    var labels = { population: 'How many people live in ' + row.name + '?', gdp: 'What is ' + row.name + '’s GDP per person, in US dollars a year?', area: 'How big is ' + row.name + '?' };
+    var value = { population: row.population.value, gdp: row.gdp.value, area: row.area };
+    var fact = { population: commas(value.population) + ' people.', gdp: '$' + commas(value.gdp) + ' per person.', area: commas(value.area) + ' km².' };
+    var src = { population: 'Source: World Bank, ' + row.population.year, gdp: 'Source: World Bank, ' + row.gdp.year, area: 'Source: mledoze/countries (land area)' };
+    var ids = ['population', 'gdp', 'area'];
+    // Each round is played three ways, one way per visit: exact, one band out, two or more bands out.
+    var plans = [
+      { population: 0, gdp: 1, area: 3 },
+      { population: -1, gdp: -2, area: 0 },
+      { population: 2, gdp: 0, area: -1 }
+    ];
+    for (var v = 0; v < plans.length; v++) {
+      if (v) await replay(t, s);
+      for (var i = 0; i < ids.length; i++) {
+        var id = ids[i], right = band(value[id], BANDS[id]), off = plans[v][id];
+        var mine = right + off;
+        if (mine < 0 || mine > 7) mine = right - off;
+        await openRound(page, id);
+        t.eq(page.text('.outline-q'), labels[id]);
+        t.eq(choiceIds(page), ['0', '1', '2', '3', '4', '5', '6', '7'], 'eight bands, smallest first');
+        t.ok(choiceEls(page).every(function (el) { return !/outline-(right|wrong|near)/.test(el.className); }), 'no band is marked before the pick');
+        pick(page, mine);
+        var out = mine === right ? 'good' : Math.abs(mine - right) === 1 ? 'near' : 'miss';
+        t.eq(rounded(page), { good: 'Right. ', near: 'Close. ', miss: 'Not this time. ' }[out] + fact[id], id + ', ' + off + ' bands out');
+        t.eq(sourced(page), src[id]);
+        t.eq(marked(page, right), 'right');
+        if (out !== 'good') t.eq(marked(page, mine), out === 'near' ? 'near' : 'wrong');
+        t.ok(choiceEls(page).every(function (el) { return el.disabled; }));
+        t.eq(roundState(t, day, id), { pick: mine, res: out });
+        t.eq(tabOf(page, id).res, out);
+      }
+    }
+    t.eq(page.errors, []);
+  }, { timeout: 60000 });
+
+  /* ---------- coming back, sharing ---------- */
+
+  T.test('bonus: progress survives a reload, finished rounds stay finished, and the share text gains a line', async function (t) {
+    var day = await bonusDay(t, function (r, b) { return hasAll(r) && r.borders.length >= 2 && simple(b.byCode[r.borders[0]].name); }, 'has every bonus round');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts;
+    var plain = 'Outline #' + s.number + ' 1/6\n🟩\n🎯';
+    page.clickText('Share', '.outline-done');
+    t.eq(page.shared, [plain], 'no bonus line before a bonus round is finished');
+    var done = t.store.get('outline:done:' + day);
+
+    await openRound(page, 'flag');
+    pick(page, row.code);
+    await openRound(page, 'currency');
+    pick(page, choiceIds(page).filter(function (c) { return c !== row.currencies[0].code; })[0]);
+    await openRound(page, 'borders');
+    await page.waitFor('#outline-b-input', 8000, 'the neighbour box');
+    bonusGuess(page, b.byCode[row.borders[0]].name);
+    t.eq(page.text('.outline-lives'), '1 of ' + row.borders.length + ' found · 3 misses left');
+
+    await page.reload();
+    await page.waitFor('.outline-nb-row', 8000, 'the bonus rounds');
+    t.eq(page.$('.outline-round').getAttribute('data-round'), 'borders', 'the round in progress is open');
+    t.eq(page.texts('.outline-nb-row[data-code] .outline-nb-name'), [b.byCode[row.borders[0]].name], 'the neighbour found is still there');
+    t.eq(page.text('.outline-lives'), '1 of ' + row.borders.length + ' found · 3 misses left');
+    t.eq(tabList(page).filter(function (x) { return x.res; }).map(function (x) { return [x.id, x.res, x.mark]; }), [['flag', 'good', '✓'], ['currency', 'miss', '✗']]);
+    t.eq(page.text('.outline-bonus-score'), '1 of 9 right');
+    await openRound(page, 'flag');
+    t.ok(choiceEls(page).every(function (el) { return el.disabled; }), 'a finished round cannot be played again');
+    t.eq(rounded(page), 'Right. Found on pick 1.');
+    t.eq(page.text('.outline-next'), 'Next: Borders', 'the way onward is the first round not yet finished');
+    await page.sleep(1300);
+    t.ok(!page.modal(), 'the end card stays shut');
+
+    page.clickText('Share', '.outline-done');
+    t.eq(page.shared.slice(1), [plain + '\nBonus 🟩⬛'], 'one square per finished round, in round order');
+    page.clickText('Results', '.outline-done');
+    page.clickText('Share', '.su-modal');
+    t.eq(page.shared.slice(2), [plain + '\nBonus 🟩⬛'], 'the end card shares the same text');
+    t.ok(!hasWord(page.shared[2], row.name));
+    t.eq(t.store.get('outline:done:' + day), done, 'the day\'s result is as it was');
+    t.eq(saved(t, day), [row.code]);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  T.test('bonus: giving up on every round still ends with a summary and a share button', async function (t) {
+    var day = await bonusDay(t, function (r, b) { return hasAll(r) && pinnable(r, b); }, 'has every bonus round');
+    var s = await playedOut(t, day), page = s.page, list = roundsFor(s.row);
+    for (var i = 0; i < list.length; i++) {
+      t.eq(page.$('.outline-round').getAttribute('data-round'), list[i][0]);
+      for (var presses = 0; presses < 3; presses++) {
+        await page.waitFor('.outline-round .outline-giveup, .outline-round .outline-after', 8000, 'the ' + list[i][0] + ' round');
+        if (page.has('.outline-round .outline-after')) break;
+        page.click('.outline-round .outline-giveup');
+      }
+      t.match(rounded(page), /^Not this time\. /, list[i][1]);
+      t.eq(tabOf(page, list[i][0]).res, 'miss');
+      if (i < list.length - 1) {
+        t.eq(page.text('.outline-next'), 'Next: ' + list[i + 1][1]);
+        t.ok(!page.has('.outline-allplayed'));
+        page.click('.outline-next');
+      }
+    }
+    t.ok(!page.has('.outline-next'), 'nowhere further to go');
+    t.eq(page.text('.outline-allplayed'), 'All rounds played: 0 of 9 right.');
+    t.eq(page.text('.outline-bonus-score'), '0 of 9 right');
+    page.click('.outline-bonus-share');
+    await page.waitToast(/Copied/);
+    t.eq(page.shared, ['Outline #' + s.number + ' 1/6\n🟩\n🎯\nBonus ' + list.map(function () { return BONUS_SQUARE.miss; }).join('')]);
+    t.eq(page.errors, []);
+  }, { timeout: 45000 });
+
+  T.test('bonus: broken saved data is tidied up, never trusted', async function (t) {
+    var day = await bonusDay(t, hasAll, 'has every bonus round');
+    var s = await playedOut(t, day), page = s.page, row = s.row, b = s.facts;
+    var stranger = strangers(b, row, 1)[0];
+    var junk = ['x', 7, [], { cur: 'nope', r: 'x' }, { cur: 7, r: { flag: [], borders: null, gdp: 'x' } }, {
+      cur: 'borders',
+      r: {
+        borders: { hits: ['zz', row.borders[0], row.borders[0], row.code, stranger.code], misses: [row.borders[0], 'zz', row.code, stranger.code, stranger.code], res: 7 },
+        capital: { tries: [1, 'zz zz', null], pin: 'x', km: 'far' },
+        flag: { picks: 'td' },
+        languages: { picks: ['Klingon', 4] },
+        population: { pick: 99 },
+        area: { pick: '3', res: 'won' },
+        cities: { pick: 'Atlantis' },
+        bogus: { res: 'good' }
+      }
+    }];
+    for (var i = 0; i < junk.length; i++) {
+      t.store.set('outline:state:' + day, { guesses: [row.code], bonus: junk[i] });
+      await page.reload();
+      await page.waitFor('.outline-tabs', 8000, 'the bonus rounds, with saved bonus data ' + JSON.stringify(junk[i]));
+      t.eq(tabList(page).map(function (x) { return x.id; }), BONUS.map(function (r) { return r[0]; }));
+      t.ok(tabList(page).every(function (x) { return !x.res; }), 'no round counts as finished');
+      t.eq(page.errors, []);
+    }
+    // The last one: what could be true is kept, the rest is dropped.
+    await page.waitFor('.outline-nb-row', 8000, 'the neighbours');
+    t.eq(page.$$('.outline-nb-row[data-code]').map(function (el) { return el.getAttribute('data-code'); }), [row.borders[0]], 'only a real neighbour counts as found');
+    t.eq(page.text('.outline-lives'), '1 of ' + row.borders.length + ' found · 2 misses left', 'only a real non-neighbour counts as a miss');
+    for (var k = 1; k < BONUS.length; k++) {
+      await openRound(page, BONUS[k][0]);
+      t.ok(!page.has('.outline-round .outline-after'), BONUS[k][1] + ' is open to play');
+      t.ok(!page.has('.outline-round .outline-right, .outline-round .outline-wrong, .outline-round .outline-picked'), BONUS[k][1] + ' shows no answer');
+    }
+    t.eq(page.errors, []);
+    // A result saved for the day is not made up from bonus data.
+    t.eq(t.store.get('outline:done:' + day).score, '1/6');
+  }, { timeout: 60000 });
+
+  /* ---------- layout ---------- */
+
+  T.test('bonus: every round fits a phone screen, before and after it is played', async function (t) {
+    var stage = document.getElementById('stage'), w = stage.style.width, h = stage.style.height;
+    var day = await bonusDay(t, function (r, b) {
+      return hasAll(r) && pinnable(r, b) && r.borders.length >= 4;
+    }, 'has every bonus round');
+    try {
+      for (var width = 320; width <= 390; width += 70) {
+        t.viewport(width, 700);
+        t.store.del('outline:state:' + day);
+        t.store.del('outline:done:' + day);
+        var s = await playedOut(t, day), page = s.page, list = roundsFor(s.row);
+        var fits = function (when) {
+          noSidewaysScroll(t, page, when + ', ' + width + ' px wide');
+          page.$$('.outline-bonus, .outline-tab, .outline-q, .outline-choice, svg.outline-map, .outline-b-form, #outline-b-input, .outline-nb-row, .outline-try, .outline-bonus .su-btn, .outline-result, .outline-src').forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            t.ok(r.left >= 0 && r.right <= page.doc.documentElement.clientWidth + 0.5, when + ': ' + (el.getAttribute('class') || el.tagName) + ' stays on screen at ' + width + ' px');
+          });
+        };
+        for (var i = 0; i < list.length; i++) {
+          await openRound(page, list[i][0]);
+          await page.waitFor('.outline-round .outline-giveup', 8000, 'the ' + list[i][0] + ' round');
+          fits(list[i][1] + ' round');
+          if (list[i][0] === 'flag') {
+            t.ok(page.$$('.outline-flag').every(function (img) { return img.getBoundingClientRect().width >= 40; }), 'flags are big enough to tell apart');
+          }
+          if (list[i][0] === 'borders') {
+            page.fill('#outline-b-input', 'a');
+            t.ok(page.$$('#outline-b-list .outline-opt').length > 5, 'a long list of suggestions is open');
+            fits('with the suggestions open');
+            page.fill('#outline-b-input', '');
+          }
+          for (var presses = 0; presses < 3 && !page.has('.outline-round .outline-after'); presses++) {
+            page.click('.outline-round .outline-giveup');
+            await page.waitFor('.outline-round .outline-giveup, .outline-round .outline-after', 8000, 'the ' + list[i][0] + ' round');
+            if (list[i][0] === 'capital' && presses === 0) fits('Capital round with the map to pin');
+          }
+          fits(list[i][1] + ' round, finished');
+        }
+        fits('with every round played');
+        t.eq(page.errors, []);
+      }
+    } finally {
+      stage.style.width = w; stage.style.height = h;
+    }
+  }, { timeout: 90000 });
+
+  /* ---------- the rules on their own, for every country ---------- */
+
+  T.test('bonus: scoring rules, and fair options for every day\'s country', async function (t) {
+    var s = await start(t), W = s.page.win, pure = W.OutlineBonus.pure, b = await bonusData(t), all = await answers(t);
+    t.eq(W.OutlineBonus.ROUNDS.map(function (r) { return [r.id, r.label]; }), BONUS);
+    Object.keys(BANDS).forEach(function (id) {
+      var def = W.OutlineBonus.BUCKETS[id];
+      t.eq(def.edges, BANDS[id], id + ' bands');
+      t.eq(def.labels.length, BANDS[id].length + 1, 'a label for every band of ' + id);
+      BANDS[id].forEach(function (edge, i) {
+        t.eq([pure.bucketOf(edge - 1, def.edges), pure.bucketOf(edge, def.edges)], [i, i + 1], 'a value on the line belongs to the band above (' + id + ' ' + edge + ')');
+      });
+    });
+    t.eq([[3, 3], [2, 3], [2, 4], [1, 3], [0, 3], [1, 1], [0, 1], [1, 2]].map(function (x) { return pure.bordersResult(x[0], x[1]); }),
+      ['good', 'near', 'near', 'miss', 'miss', 'good', 'miss', 'near'], 'borders: all, at least half, fewer');
+    t.eq([[true, false, false], [false, false, false], [true, true, true], [true, true, false], [false, true, true], [false, true, false]]
+      .map(function (x) { return pure.capitalResult(x[0], x[1], x[2]); }), ['good', 'miss', 'good', 'near', 'near', 'miss'], 'capital: name and pin');
+    var isA = function (x) { return x === 'a'; };
+    t.eq([pure.pickResult(['a'], isA), pure.pickResult(['b', 'a'], isA), pure.pickResult(['b', 'c', 'a'], isA), pure.pickResult(['b', 'c'], isA), pure.pickResult([], isA)],
+      ['good', 'near', 'near', 'miss', 'miss'], 'picks: first, later, never');
+    t.eq(pure.shareLine({ r: { cities: { res: 'near' }, borders: { res: 'good' }, flag: { picks: ['x'] }, gdp: { res: 'miss' }, area: { res: 'nope' } } }), 'Bonus 🟩⬛🟨', 'the share line follows round order and skips unfinished rounds');
+    t.eq([pure.shareLine({ r: {} }), pure.shareLine(null), pure.shareLine({ r: { flag: { picks: ['x'] } } })], ['', '', ''], 'no line without a finished round');
+    // Pins that start on top of each other end up apart, and on the map.
+    var frame = { x: 0, y: 0, w: 100, h: 60 }, gap = 6;
+    var pins = pure.spreadPins([[50, 30], [50, 30], [51, 30], [50, 31], [99, 1], [99, 2], [10, 10]].map(function (p) { return { x: p[0], y: p[1] }; }), gap, frame, 3);
+    pins.forEach(function (p, i) {
+      t.ok(p.x >= 3 && p.x <= 97 && p.y >= 3 && p.y <= 57, 'pin ' + i + ' is inside the map');
+      pins.slice(i + 1).forEach(function (q) { t.ok(Math.hypot(p.x - q.x, p.y - q.y) >= gap * 0.8, 'pins ' + i + ' and the next ones do not overlap'); });
+    });
+    t.eq([pins[6].x, pins[6].y], [10, 10], 'a pin with room around it stays where it is');
+
+    // Every day's country gets options that are answerable and fair.
+    var roundIndex = function (id) { return BONUS.map(function (r) { return r[0]; }).indexOf(id); };
+    all.forEach(function (code, day) {
+      var row = b.byCode[code];
+      if (!row) return;
+      var can = roundsFor(row).map(function (r) { return r[0]; });
+      t.eq(BONUS.map(function (r) { return r[0]; }).filter(function (id) { return pure.available(id, row, fold); }), can, 'rounds offered for ' + row.name);
+      if (can.indexOf('flag') !== -1) {
+        var flags = pure.flagOptions(row, b.rows, b.byCode, W.Sunup.rng(day * 100 + roundIndex('flag')));
+        t.ok(flags.length === 8 && flags.indexOf(code) !== -1 && flags.every(function (c, i) { return flags.indexOf(c) === i && b.byCode[c].flag === true; }), row.name + ': eight different flags, its own among them');
+        flags.forEach(function (x, i) { flags.slice(i + 1).forEach(function (y) { t.ok(!isTwin(b.byCode[x], b.byCode[y]), row.name + ': ' + x + ' and ' + y + ' are not shown together'); }); });
+      }
+      if (can.indexOf('languages') !== -1) {
+        var q = pure.languageOptions(row, b.rows, b.byCode, W.Sunup.rng(day * 100 + roundIndex('languages')));
+        t.eq(q.ask, row.languages.slice(0, 3), row.name + ': asks for its first three languages at most');
+        t.ok(q.options.length === 8 && q.options.every(function (n, i) { return q.options.indexOf(n) === i; }), row.name + ': eight different languages');
+        t.ok(q.options.every(function (n) { return q.ask.indexOf(n) !== -1 || row.languages.indexOf(n) === -1; }), row.name + ': no wrong option is one of its languages');
+      }
+      if (can.indexOf('currency') !== -1) {
+        var cur = pure.currencyOptions(row, b.rows, b.byCode, W.Sunup.rng(day * 100 + roundIndex('currency')));
+        t.ok(cur.length === 4 && cur.filter(function (c) { return c.code === row.currencies[0].code; }).length === 1, row.name + ': four currencies, its own once');
+        t.ok(cur.every(function (c, i) { return cur.every(function (d, j) { return i === j || (c.code !== d.code && c.name !== d.name); }); }), row.name + ': four different currencies');
+        t.ok(cur.every(function (c) { return c.code === row.currencies[0].code || row.currencies.every(function (m) { return m.code !== c.code && m.name !== c.name; }); }), row.name + ': no wrong option is one of its currencies');
+      }
+    });
+  }, { timeout: 45000 });
+
+  /* ---------- the facts ---------- */
+
+  T.test('bonus data: every day\'s country has sourced facts, a flag file and a sound map', async function (t) {
+    var d = await data(t), b = await bonusData(t), all = await answers(t), unit = b.atlas.unit;
+    ['countries', 'population', 'gdp', 'cities', 'flags', 'maps'].forEach(function (k) {
+      t.ok(typeof b.sources[k] === 'string' && b.sources[k].length > 5, 'the facts file names its source for ' + k);
+    });
+    t.eq(all.filter(function (code) { return !b.byCode[code]; }), [], 'every answer has a row of facts');
+    all.forEach(function (code) { t.eq(b.byCode[code].name, d.byCode[code].name, 'the facts use the game\'s name for ' + code); });
+    var seen = {}, thisYear = new Date().getUTCFullYear();
+    b.rows.forEach(function (r) {
+      var who = r.name + ' (' + r.code + ')';
+      t.ok(/^[a-z]{2}$/.test(r.code) && !seen[r.code], who + ': a unique two-letter code');
+      seen[r.code] = true;
+      arr(r.borders).forEach(function (c) {
+        t.ok(b.byCode[c] && c !== r.code, who + ': neighbour ' + c + ' is a listed country');
+        t.includes(arr(b.byCode[c].borders), r.code, who + ' and ' + c + ' agree that they share a border');
+      });
+      t.eq(arr(r.borders).slice().sort(), arr(r.borders), who + ': neighbours are in order');
+      arr(r.capital).concat(arr(r.languages)).forEach(function (n) { t.ok(typeof n === 'string' && n.trim() === n && n.length > 0, who + ': a clean name (' + n + ')'); });
+      t.eq(arr(r.languages).filter(function (n, i) { return r.languages.indexOf(n) !== i; }), [], who + ': no language twice');
+      arr(r.currencies).forEach(function (c) { t.ok(/^[A-Z]{3}$/.test(c.code) && typeof c.name === 'string' && c.name.length > 2, who + ': currency ' + c.code); });
+      if (r.pin) t.ok(typeof r.pin.name === 'string' && Math.abs(r.pin.lat) <= 90 && Math.abs(r.pin.lon) <= 180, who + ': the capital has coordinates');
+      if (r.area !== undefined) t.ok(typeof r.area === 'number' && r.area > 0, who + ': area');
+      ['population', 'gdp'].forEach(function (k) {
+        if (r[k] === undefined) return;
+        t.ok(Number.isInteger(r[k].value) && r[k].value > 0, who + ': ' + k + ' is a whole positive number');
+        t.ok(Number.isInteger(r[k].year) && r[k].year >= thisYear - 8 && r[k].year <= thisYear, who + ': ' + k + ' is dated, and recent (' + r[k].year + ')');
+      });
+      if (r.cities) {
+        t.ok(r.cities.length >= 3 && r.cities.length <= 4, who + ': three or four cities');
+        r.cities.forEach(function (c, i) {
+          t.ok(typeof c[0] === 'string' && Number.isInteger(c[1]) && c[1] > 0, who + ': city ' + c[0]);
+          if (i === 1) t.ok(c[1] < r.cities[0][1], who + ': ' + r.cities[0][0] + ' is strictly larger than ' + c[0] + ', so there is one right answer');
+          if (i > 1) t.ok(c[1] <= r.cities[i - 1][1], who + ': cities are listed largest first');
+        });
+        t.eq(r.cities.map(function (c) { return c[0]; }).filter(function (n, i, a) { return a.indexOf(n) !== i; }), [], who + ': no city twice');
+      }
+      arr(r.flagTwins).forEach(function (c) {
+        t.ok(r.flag === true && b.byCode[c] && b.byCode[c].flag === true, who + ': look-alike ' + c + ' has a flag');
+        t.includes(arr(b.byCode[c].flagTwins), r.code, who + ' and ' + c + ' are look-alikes both ways');
+      });
+      var v = b.atlas.views[r.code];
+      if (v) {
+        t.ok(Array.isArray(b.atlas.shapes[r.code]) && b.atlas.shapes[r.code].length > 0, who + ': a map view has an outline to show');
+        t.ok(v.main.length === 4 && v.main[0] < v.main[2] && v.main[1] < v.main[3], who + ': the map frame is a box');
+        if (r.pin && typeof r.area === 'number' && r.area >= 1000 && Math.abs(r.pin.lon) < 170) {
+          var x = r.pin.lon / unit, y = r.pin.lat / unit, padX = (v.main[2] - v.main[0]) * 0.1 + 50, padY = (v.main[3] - v.main[1]) * 0.1 + 50;
+          t.ok(x >= v.main[0] - padX && x <= v.main[2] + padX && y >= v.main[1] - padY && y <= v.main[3] + padY, who + ': the capital is on its map');
+        }
+        arr(v.pins).forEach(function (p) { t.includes(arr(r.borders), p[0], who + ': map pin ' + p[0] + ' is a neighbour'); });
+        if (v.near) {
+          t.eq(arr(v.pins).map(function (p) { return p[0]; }).slice().sort(), r.borders, who + ': every neighbour is on the pin list');
+          t.ok(v.near[0] <= v.main[0] && v.near[1] <= v.main[1] && v.near[2] >= v.main[2] && v.near[3] >= v.main[3], who + ': the neighbour map shows the whole country');
+        }
+      }
+    });
+    var flagged = b.rows.filter(function (r) { return r.flag === true; }).map(function (r) { return r.code; });
+    t.ok(flagged.length >= 200, flagged.length + ' flags');
+    for (var from = 0; from < flagged.length; from += 25) {
+      var part = flagged.slice(from, from + 25);
+      var found = await Promise.all(part.map(function (code) {
+        return fetch(T.root + 'resources/outline/flags/' + code + '.png', { cache: 'no-store' }).then(function (r) {
+          return r.ok ? r.arrayBuffer().then(function (buf) { var u = new Uint8Array(buf); return u.length > 100 && u[0] === 0x89 && u[1] === 0x50 && u[2] === 0x4e && u[3] === 0x47; }) : false;
+        });
+      }));
+      t.eq(part.filter(function (code, i) { return !found[i]; }), [], 'flag files exist and are PNG pictures');
+    }
+  }, { timeout: 60000 });
 });

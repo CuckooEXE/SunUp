@@ -9,7 +9,7 @@ A new puzzle for every game appears each day at **midnight EST** (00:00 UTC-5, f
 | Minigrid | Solve a small crossword (usually 5×5 or 7×7; a grid can be any rectangle up to 10×10) |
 | Fourfold | Sort sixteen words into four groups |
 | Inside Out | Solve clues nested inside other clues |
-| Outline | Name the country from its silhouette |
+| Outline | Name the country from its silhouette, then play bonus rounds about it (neighbours, capital, flag, ...) |
 | Cargo | Name the country from its exports |
 | Whereabouts | Pin a photo on the world map |
 | Deep Cut | Answer seven prompts; rarer answers score higher |
@@ -110,6 +110,12 @@ makes the sync client create "name 2.json" conflict copies.)
 Content that came from outside (country shapes, trade data, photos) was distilled once into `data/` by the
 one-off scripts kept beside it (`data/cargo/distill.py`, `data/whereabouts/fetch_photos.py`, ...). Those
 need a network connection and are not part of the build; the build itself runs fully offline.
+
+Outline's bonus rounds work the same way: `data/outline/distill_facts.py` turns five downloads
+(country table, World Bank figures, GeoNames cities, Flagpedia flags; the map outlines are already in
+`data/whereabouts/world.json`) into `data/outline/facts.json`, `atlas.json` and `flags/`, and the
+build checks and packs those into `resources/outline/`. Run it again once a year or so to refresh
+population and GDP; `data/outline/SOURCES.md` lists the sources and the few rules it applies.
 
 ## Testing
 
