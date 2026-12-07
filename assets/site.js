@@ -12,7 +12,10 @@
   var ROOT = new URL('../', document.currentScript.src).href;
   var NS = 'sunup:';
 
-  var GAMES = [
+  // Every game the code knows about. `hidden: true` takes a game off the landing page and the
+  // history page without removing anything: its page, puzzles and saved results stay, and it
+  // still opens at games/<slug>/. Delete the flag to list the game again.
+  var ALL_GAMES = [
     { slug: 'fiver',       name: 'Fiver',       icon: '🔤', color: '#1f9d8b', tagline: 'Find the five-letter word in six tries.', inspiredBy: 'Wordle' },
     { slug: 'minigrid',    name: 'Minigrid',    icon: '▦',  color: '#3b6fd4', tagline: 'A bite-size crossword. Race the clock.', inspiredBy: 'the NYT Mini Crossword' },
     { slug: 'fourfold',    name: 'Fourfold',    icon: '🧩', color: '#8e5bd0', tagline: 'Sort sixteen words into four hidden groups.', inspiredBy: 'NYT Connections' },
@@ -21,8 +24,9 @@
     { slug: 'cargo',       name: 'Cargo',       icon: '📦', color: '#b0762a', tagline: 'Name the country from what it exports.', inspiredBy: 'Tradle' },
     { slug: 'whereabouts', name: 'Whereabouts', icon: '📍', color: '#d0456a', tagline: 'Pin the photo on the world map.', inspiredBy: 'GeoGuessr' },
     { slug: 'deepcut',     name: 'Deep Cut',    icon: '💿', color: '#c2478f', tagline: 'Seven prompts. Rarer answers score higher.', inspiredBy: 'Krillion' },
-    { slug: 'toscale',     name: 'To Scale',    icon: '📏', color: '#4c9a3f', tagline: 'Resize one thing until it matches another.', inspiredBy: 'Size It Up' }
+    { slug: 'toscale',     name: 'To Scale',    icon: '📏', color: '#4c9a3f', tagline: 'Resize one thing until it matches another.', inspiredBy: 'Size It Up', hidden: true }
   ];
+  var GAMES = ALL_GAMES.filter(function (g) { return !g.hidden; });
 
   /* ---------- time ---------- */
 
@@ -237,7 +241,7 @@
     else el.appendChild(child.nodeType ? child : document.createTextNode(String(child)));
   }
   function gameInfo(slug) {
-    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].slug === slug) return GAMES[i];
+    for (var i = 0; i < ALL_GAMES.length; i++) if (ALL_GAMES[i].slug === slug) return ALL_GAMES[i];
     return null;
   }
 
@@ -401,7 +405,7 @@
   }
 
   window.Sunup = {
-    GAMES: GAMES, EPOCH: EPOCH, DAY_MS: DAY_MS, root: ROOT,
+    GAMES: GAMES, ALL_GAMES: ALL_GAMES, EPOCH: EPOCH, DAY_MS: DAY_MS, root: ROOT,
     today: today, realDay: realDay, isArchive: isArchive, dateLabel: dateLabel, msUntilNext: msUntilNext, clock: clock,
     url: url, fetchJSON: fetchJSON, fetchText: fetchText, meta: meta, loadDaily: loadDaily,
     get: sget, set: sset, del: sdel, state: state, result: result, stats: stats, finish: finish,

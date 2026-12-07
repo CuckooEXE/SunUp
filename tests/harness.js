@@ -103,7 +103,7 @@
     // A clean slate with every game's first-visit help already dismissed.
     fresh: function () {
       store.clear();
-      Sunup.GAMES.forEach(function (g) { store.set(g.slug + ':seenHelp', true); });
+      Sunup.ALL_GAMES.forEach(function (g) { store.set(g.slug + ':seenHelp', true); });
     }
   };
 
@@ -334,7 +334,9 @@
     fetchText: text,
     puzzle: puzzle,
     sleep: sleep,
-    games: function () { return Sunup.GAMES; },
+    games: function () { return Sunup.GAMES; },          // the ones listed on the site
+    allGames: function () { return Sunup.ALL_GAMES; },   // including any marked hidden
+
     realDay: function () { return Sunup.realDay(); },
     log: function (msg) { this.notes.push(String(msg)); },
 

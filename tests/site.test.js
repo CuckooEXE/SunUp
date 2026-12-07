@@ -3,6 +3,9 @@ T.suite('site', function () {
   'use strict';
 
   var SLUGS = ['fiver', 'minigrid', 'fourfold', 'insideout', 'outline', 'cargo', 'whereabouts', 'deepcut', 'toscale'];
+  // Games marked `hidden: true` in assets/site.js keep their page but are not listed anywhere.
+  var HIDDEN = Sunup.ALL_GAMES.filter(function (g) { return g.hidden; }).map(function (g) { return g.slug; });
+  var LISTED = SLUGS.filter(function (s) { return HIDDEN.indexOf(s) < 0; });
   function done(t, slug, day, won, summary) {
     t.store.set(slug + ':done:' + day, { won: won, score: summary, summary: summary, at: Date.now() });
   }
@@ -11,12 +14,13 @@ T.suite('site', function () {
 
   /* ----- landing page ----- */
 
-  T.test('landing page lists all nine games with name, credit, link and puzzle number', async function (t) {
+  T.test('landing page lists every listed game with name, credit, link and puzzle number', async function (t) {
     var page = await t.open('index.html', { wait: function () { return /Play #/.test(page_status(0)); } });
     function page_status(i) { var el = t.page.$$('.tile .status')[i]; return el ? el.textContent : ''; }
     var tiles = page.$$('.tile');
-    t.eq(tiles.length, 9);
-    t.eq(tiles.map(function (a) { return a.getAttribute('href'); }), SLUGS.map(function (s) { return 'games/' + s + '/'; }));
+    t.eq(t.allGames().map(function (g) { return g.slug; }), SLUGS, 'the registry still knows every game');
+    t.eq(tiles.length, LISTED.length);
+    t.eq(tiles.map(function (a) { return a.getAttribute('href'); }), LISTED.map(function (s) { return 'games/' + s + '/'; }));
     t.eq(page.texts('.tile h2'), t.games().map(function (g) { return g.name; }));
     t.eq(page.texts('.tile .credit'), t.games().map(function (g) { return 'Inspired by ' + g.inspiredBy; }));
     await page.waitFor(function () { return page.texts('.tile .status').every(function (s) { return /^Play #\d+ →$/.test(s); }); }, 5000, 'every tile to be playable');
@@ -140,7 +144,7 @@ T.suite('site', function () {
       await t.json('resources/' + slug + '/0.json');
       await t.json('resources/' + slug + '/' + (meta.count - 1) + '.json');
       await t.puzzle(slug, t.realDay());
-      var name = t.games().filter(function (g) { return g.slug === slug; })[0].name;
+      var name = t.allGames().filter(function (g) { return g.slug === slug; })[0].name;
       var page = await t.open('games/' + slug + '/?day=0', { wait: '.su-bar' });
       await page.waitFor(function () { return page.$('#game').children.length > 0; }, 8000, 'the game to draw itself');
       t.eq(page.text('.su-title h1'), name);
@@ -154,13 +158,29 @@ T.suite('site', function () {
     });
   });
 
+  /* ----- hidden games ----- */
+
+  HIDDEN.forEach(function (slug) {
+    T.test(slug + ': hidden, so not listed on the landing page or in history, but results are kept', async function (t) {
+      done(t, slug, 40, true, 'kept');
+      done(t, 'fiver', 40, true, '3/6');
+      var page = await t.open('index.html', { wait: '.tile' });
+      t.ok(!page.has('.tile[href="games/' + slug + '/"]'), 'no tile on the landing page');
+      page = await t.open('history.html', { wait: '.day' });
+      t.ok(chip(page, 40, 'fiver'), 'listed games still show');
+      t.ok(!chip(page, 40, slug), 'no chip in history');
+      t.eq(page.$$('.total').length, LISTED.length);
+      t.eq(t.store.get(slug + ':done:40').summary, 'kept', 'the saved result is untouched');
+    });
+  });
+
   /* ----- history ----- */
 
   T.test('history: empty until something is played', async function (t) {
     t.store.clear();
     var page = await t.open('history.html', { wait: '.total' });
     t.includes(page.text('#days'), 'Nothing here yet');
-    t.eq(page.$$('.total').length, 9);
+    t.eq(page.$$('.total').length, LISTED.length);
     t.ok(page.texts('.total span').every(function (s) { return s === 'Not played yet'; }));
     t.ok(page.$('#more').hidden);
   });
@@ -177,7 +197,7 @@ T.suite('site', function () {
     t.eq(dayRows(page), [today, today - 1, 40]);
     t.match(page.text('.day[data-day="' + today + '"] h2'), /^Today · /);
     t.includes(page.text('.day[data-day="40"] h2'), 'Feb 10, 2026');
-    t.includes(page.text('.day[data-day="40"] h2'), '#41 · 1 of 9 played');
+    t.includes(page.text('.day[data-day="40"] h2'), '#41 · 1 of ' + LISTED.length + ' played');
     t.eq(chip(page, today, 'fiver').className, 'chip won');
     t.eq(chip(page, today - 1, 'fiver').className, 'chip lost');
     t.eq(chip(page, today - 1, 'whereabouts').querySelector('b').textContent, '4,561 pts');
