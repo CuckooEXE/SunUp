@@ -168,7 +168,7 @@ T.suite('site', function () {
       t.ok(!page.has('.tile[href="games/' + slug + '/"]'), 'no tile on the landing page');
       page = await t.open('history.html', { wait: '.day' });
       t.ok(chip(page, 40, 'fiver'), 'listed games still show');
-      t.ok(!chip(page, 40, slug), 'no chip in history');
+      t.ok(!page.has('.day[data-day="40"] .chip[data-game="' + slug + '"]'), 'no chip in history');
       t.eq(page.$$('.total').length, LISTED.length);
       t.eq(t.store.get(slug + ':done:40').summary, 'kept', 'the saved result is untouched');
     });
