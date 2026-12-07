@@ -10,26 +10,33 @@
 
 /* ----- the line ----- */
 .insideout-line, .insideout-demo {
-  margin: 0; font-weight: 700; line-height: 2.5; overflow-wrap: break-word;
+  margin: 0; font-weight: 700; line-height: 2.7; overflow-wrap: break-word;
   font-size: clamp(18px, 4.8vw, 23px);
 }
-.insideout-line { flex: 1; padding: 0 2px 12px; }
+/* The bands of nested clues that end a row stick out past the text by their padding. The line
+   therefore reaches out sideways (--edge: to the page edge on a phone, up to 44px into the empty
+   margin on a wide screen) and clips there, so a deep nest can never make the page scroll sideways. */
+.insideout-line {
+  --edge: clamp(16px, (100vw - 720px) / 2, 44px);
+  flex: 1; margin: 0 calc(-1 * var(--edge)); padding: 0 calc(var(--edge) + 2px) 12px; overflow-x: clip;
+}
 .insideout-demo { font-size: 16px; margin: 2px 0 10px !important; }
 
-/* A clue is an inline pill. Pills are see-through, so each level of nesting deepens the tint,
-   and a pill grows a little taller for every unsolved level inside it (--h). */
+/* A clue is an inline band of tint. Bands are see-through, so each level of nesting deepens the
+   tint, and a band grows a little taller for every unsolved level inside it (--h), up to four
+   levels: past that the rows of a deeply nested line would run into each other. Only an open
+   clue is outlined, so the eye lands on what can be answered. */
 .insideout-clue {
   --h: 0;
-  padding: calc(3px + var(--h) * 4px) 7px; margin: 0 1px; border-radius: 9px;
-  font-size: .82em; font-weight: 500; color: var(--ink);
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 30%, transparent);
+  padding: calc(3px + min(var(--h), 4) * 2px) 6px; margin: 0 2px; border-radius: 10px;
+  font-size: .82em; font-weight: 500; color: var(--ink-2);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .insideout-clue .insideout-clue { font-size: 1em; }
 /* open = innermost, answerable now */
 .insideout-clue.is-open {
-  font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-weight: 700; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
   background: color-mix(in srgb, var(--accent) 26%, var(--surface));
   box-shadow: inset 0 0 0 2px var(--accent);
 }
@@ -38,8 +45,9 @@
 .insideout-clue.is-closing { animation: insideout-close .18s ease-in forwards; }
 
 /* an answer the player has filled in */
-.insideout-ans { border-radius: 4px; border-bottom: 2px solid color-mix(in srgb, var(--good) 65%, transparent); }
+.insideout-ans { color: var(--ink); border-radius: 4px; border-bottom: 2px solid color-mix(in srgb, var(--good) 65%, transparent); }
 .insideout-clue .insideout-ans { font-weight: 800; }
+.insideout-clue.is-selected .insideout-ans { color: inherit; }
 .insideout-ans.is-revealed { border-bottom: 2px dotted var(--miss); }
 .insideout-ans.is-new { animation: insideout-land .9s ease-out; }
 
