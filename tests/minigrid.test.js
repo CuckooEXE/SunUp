@@ -2,7 +2,7 @@
 T.suite('minigrid', function () {
   'use strict';
   var DAY = 7;                       // an archive day: results are recorded but leave the streak alone
-  var WIDE = 210;                    // the first hand-made grid (data/minigrid/handmade.json): 8 wide, 6 tall
+  var WIDE = 11;                     // an 8 wide, 6 tall grid in resources/minigrid (the 2023-12-30 Mini)
   var KEY = 'minigrid:state:' + DAY, DONE = 'minigrid:done:' + DAY;
   var MENU = ['Check cell', 'Check word', 'Check puzzle', 'Reveal cell', 'Reveal word', 'Reveal puzzle', 'Clear'];
 
