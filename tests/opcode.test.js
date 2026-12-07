@@ -341,9 +341,16 @@ T.suite('opcode', function () {
     t.match(status(page), /both tests pass \(par\)$/);
     await write(page, 'mov eax, [mem+0x1000]');
     t.match(page.text('.opcode-runnote'), /read memory that is not there/);
-    // A puzzle without memory has none of this.
+    // A puzzle with no memory of its own still shows the dump: 256 zero bytes to scribble on.
     page = await open(t);
-    t.ok(!page.has('.opcode-memat') && !page.visible('.opcode-mem'), 'no memory shown');
+    t.ok(!page.has('.opcode-memat'), 'the goal does not mention memory');
+    t.ok(page.visible('.opcode-mem'), 'the dump is shown all the same');
+    t.eq(page.$$('.opcode-memtab').filter(function (b) { return !b.hidden; }).map(function (b) { return b.textContent; }), ['Start', 'Result']);
+    t.eq(page.$$('.opcode-dump-hex span').length, 256);
+    t.eq(dump(page, 'result', 8), ['4A7C3000 00 00 00 00 00 00 00 00 ........']);
+    await write(page, 'mov byte ptr [mem+1], 0x41');
+    t.eq(dump(page, 'result', 8), ['4A7C3000 00 41 00 00 00 00 00 00 .A......']);
+    t.eq(dump(page, 'start', 8), ['4A7C3000 00 00 00 00 00 00 00 00 ........']);
     t.ok(!page.$$('.opcode-chip').some(function (b) { return b.textContent === 'mem'; }), 'no mem button');
   });
 

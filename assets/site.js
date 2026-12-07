@@ -25,7 +25,7 @@
     { slug: 'whereabouts', name: 'Whereabouts', icon: '📍', color: '#d0456a', tagline: 'Pin the photo on the world map.', inspiredBy: 'GeoGuessr' },
     { slug: 'deepcut',     name: 'Deep Cut',    icon: '💿', color: '#c2478f', tagline: 'Seven prompts. Rarer answers score higher.', inspiredBy: 'Krillion' },
     { slug: 'toscale',     name: 'To Scale',    icon: '📏', color: '#4c9a3f', tagline: 'Resize one thing until it matches another.', inspiredBy: 'Size It Up', hidden: true },
-    { slug: 'opcode',      name: 'Opcode',      icon: '⛳', color: '#5b63d3', tagline: 'Reach the target state in the fewest bytes of x86.', hidden: true }
+    { slug: 'opcode',      name: 'Opcode',      icon: '⛳', color: '#5b63d3', tagline: 'Reach the target state in the fewest bytes of x86.' }
   ];
   var GAMES = ALL_GAMES.filter(function (g) { return !g.hidden; });
 

@@ -139,7 +139,8 @@
       return h('button', { class: 'opcode-memtab', type: 'button', 'data-view': v[0], text: v[1], onclick: function () { memView = v[0]; paintTable(); } });
     });
     var memRows = h('div', { class: 'opcode-dump' });
-    var memBox = h('div', { class: 'opcode-mem', hidden: !usesMem },
+    // Always shown: a puzzle about registers may still use the memory as scratch space.
+    var memBox = h('div', { class: 'opcode-mem' },
       h('div', { class: 'opcode-mem-head' },
         h('div', { class: 'opcode-mem-title' }, 'Memory at ', h('span', { text: memName })),
         h('div', { class: 'opcode-memtabs', role: 'group', 'aria-label': 'Which memory to show' }, memTabs)),
@@ -259,7 +260,7 @@
         }
         if (!depth) tbody.appendChild(h('tr', { class: 'idle' }, h('td', { colspan: '4', class: 'opcode-empty', text: 'empty' })));
       }
-      if (usesMem) paintMemory(t, res);
+      paintMemory(t, res);
       var note = '';
       if (res && res.error) note = res.error;
       else if (res && res.stackLost) note = 'esp ended above where it started, so the stack cannot be shown.';
@@ -445,6 +446,6 @@
     paint();
     if (final) conclude(false); else evaluate();
     // The dump is 16 bytes to a row where there is room and 8 on a phone.
-    if (usesMem) window.addEventListener('resize', function () { paintTable(); });
+    window.addEventListener('resize', function () { paintTable(); });
   }
 })();

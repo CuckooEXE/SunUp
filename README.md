@@ -13,14 +13,14 @@ A new puzzle for every game appears each day at **midnight EST** (00:00 UTC-5, f
 | Cargo | Name the country from its exports |
 | Whereabouts | Pin a photo on the world map |
 | Deep Cut | Answer seven prompts; rarer answers score higher |
+| Opcode | Write x86 that turns a start state into a target state in the fewest bytes |
 
 One more game, **To Scale** (resize one object until it matches another), is built but switched
 off: it has `hidden: true` in the `ALL_GAMES` list at the top of `assets/site.js`, which keeps it
 off the landing page and the history page. Its code, puzzles and tests are all still here, and the
 page still opens at `games/toscale/`. Delete the flag to list it again.
 
-**Opcode** (reach a target machine state in the fewest bytes of x86) is being built and is hidden
-the same way; it opens at `games/opcode/`. It is the one game with third-party code at run time:
+**Opcode** is the one game with third-party code at run time:
 the [Keystone](https://github.com/keystone-engine/keystone) assembler and the
 [Unicorn](https://github.com/unicorn-engine/unicorn) emulator, as prebuilt WebAssembly files in
 `assets/vendor/` (2.7 MB, GPL-2.0, loaded only by that page; see `CREDITS.md`). Its 400

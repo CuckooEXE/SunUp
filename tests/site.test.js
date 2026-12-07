@@ -22,7 +22,8 @@ T.suite('site', function () {
     t.eq(tiles.length, LISTED.length);
     t.eq(tiles.map(function (a) { return a.getAttribute('href'); }), LISTED.map(function (s) { return 'games/' + s + '/'; }));
     t.eq(page.texts('.tile h2'), t.games().map(function (g) { return g.name; }));
-    t.eq(page.texts('.tile .credit'), t.games().map(function (g) { return 'Inspired by ' + g.inspiredBy; }));
+    // Opcode is our own design, so its tile carries no credit line.
+    t.eq(page.texts('.tile .credit'), t.games().filter(function (g) { return g.inspiredBy; }).map(function (g) { return 'Inspired by ' + g.inspiredBy; }));
     await page.waitFor(function () { return page.texts('.tile .status').every(function (s) { return /^Play #\d+ →$/.test(s); }); }, 5000, 'every tile to be playable');
     t.eq(page.texts('.tile .status')[0], 'Play #' + (t.realDay() + 1) + ' →');
     t.eq(page.$$('.tile.soon').length, 0, 'no game is marked "coming soon"');
