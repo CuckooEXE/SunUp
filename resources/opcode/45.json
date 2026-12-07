@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Triangle number","goal":"Leave eax × (eax + 1) ÷ 2 in eax.","tests":[{"start":{"eax":1},"target":{"eax":1}},{"start":{"eax":4},"target":{"eax":10}},{"start":{"eax":10},"target":{"eax":55}},{"start":{"eax":100},"target":{"eax":5050}}],"par":{"bytes":7,"cycles":28},"solution":"lea ebx, [eax+1]\nmul ebx\nshr eax, 1"}

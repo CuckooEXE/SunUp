@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Count them in","goal":"Push 1, then 2, then 3. Registers can end as anything.","tests":[{"start":{"stack":[]},"target":{"stack":[3,2,1]}},{"start":{"stack":[9]},"target":{"stack":[3,2,1,9]}}],"par":{"bytes":6,"cycles":66},"solution":"push 1\npush 2\npush 3"}

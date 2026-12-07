@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Square and one","goal":"Leave eax² + 1 in eax.","tests":[{"start":{"eax":3},"target":{"eax":10}},{"start":{"eax":10},"target":{"eax":101}},{"start":{"eax":0},"target":{"eax":1}},{"start":{"eax":7},"target":{"eax":50}}],"par":{"bytes":3,"cycles":20},"solution":"mul eax\ninc eax"}

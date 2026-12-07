@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Cube","goal":"Leave eax cubed in eax.","tests":[{"start":{"eax":3},"target":{"eax":27}},{"start":{"eax":10},"target":{"eax":1000}},{"start":{"eax":1},"target":{"eax":1}},{"start":{"eax":7},"target":{"eax":343}}],"par":{"bytes":6,"cycles":36},"solution":"mov ebx, eax\nmul eax\nmul ebx"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Pointers trade","goal":"Swap the values in esi and edi.","tests":[{"start":{"esi":7,"edi":3},"target":{"esi":3,"edi":7}},{"start":{"esi":100,"edi":4096},"target":{"esi":4096,"edi":100}}],"par":{"bytes":2,"cycles":2},"solution":"xchg esi, edi"}

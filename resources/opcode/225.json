@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Copy, no mov","goal":"Copy eax into ebx without mov.","ban":["mov"],"tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":7,"ebx":7}},{"start":{"eax":4294967196,"ebx":4096},"target":{"eax":4294967196,"ebx":4294967196}}],"par":{"bytes":2,"cycles":30},"solution":"push eax\npop ebx"}

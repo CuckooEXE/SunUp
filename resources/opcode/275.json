@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Neighbours","goal":"Swap the values in ecx and edx.","tests":[{"start":{"ecx":7,"edx":3},"target":{"ecx":3,"edx":7}},{"start":{"ecx":100,"edx":4096},"target":{"ecx":4096,"edx":100}}],"par":{"bytes":2,"cycles":2},"solution":"xchg ecx, edx"}

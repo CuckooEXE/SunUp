@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Square and twice","goal":"Leave eax² + 2 × eax in eax.","tests":[{"start":{"eax":3},"target":{"eax":15}},{"start":{"eax":10},"target":{"eax":120}},{"start":{"eax":0},"target":{"eax":0}},{"start":{"eax":7},"target":{"eax":63}}],"par":{"bytes":4,"cycles":24},"solution":"inc eax\nmul eax\ndec eax"}

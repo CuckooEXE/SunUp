@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"One twenty-eight","goal":"Set eax to 128. Every register starts out holding junk.","tests":[{"start":{"eax":1234,"ebx":77,"ecx":5,"edx":9,"esi":3,"edi":8},"target":{"eax":128}},{"start":{"eax":4294967295,"ebx":6,"ecx":2,"edx":31,"esi":4,"edi":15},"target":{"eax":128}}],"par":{"bytes":4,"cycles":32},"solution":"push 127\npop eax\ninc eax"}

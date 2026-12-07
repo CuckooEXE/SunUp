@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Third byte","goal":"Leave the third-lowest byte of eax in eax and clear the rest.","tests":[{"start":{"eax":305419896},"target":{"eax":52}},{"start":{"eax":3735928559},"target":{"eax":173}},{"start":{"eax":255},"target":{"eax":0}},{"start":{"eax":2147483649},"target":{"eax":0}}],"par":{"bytes":5,"cycles":8},"solution":"bswap eax\nmovzx eax, ah"}

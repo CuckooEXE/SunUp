@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"One, then square","goal":"Leave (eax + 1)² in eax.","tests":[{"start":{"eax":3},"target":{"eax":16}},{"start":{"eax":10},"target":{"eax":121}},{"start":{"eax":0},"target":{"eax":1}},{"start":{"eax":7},"target":{"eax":64}}],"par":{"bytes":3,"cycles":20},"solution":"inc eax\nmul eax"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Fill the lowest gap","goal":"Set the lowest clear bit of eax.","tests":[{"start":{"eax":0},"target":{"eax":1}},{"start":{"eax":7},"target":{"eax":15}},{"start":{"eax":305419896},"target":{"eax":305419897}},{"start":{"eax":4294902015},"target":{"eax":4294902271}}],"par":{"bytes":5,"cycles":12},"solution":"lea ebx, [eax+1]\nor eax, ebx"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Stack shuffle","goal":"Swap the top two values on the stack. Registers can end as anything.","tests":[{"start":{"stack":[1,2]},"target":{"stack":[2,1]}},{"start":{"stack":[4369,8738]},"target":{"stack":[8738,4369]}}],"par":{"bytes":4,"cycles":60},"solution":"pop eax\npop ebx\npush eax\npush ebx"}

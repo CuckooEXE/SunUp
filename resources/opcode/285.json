@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Clear bit 12","goal":"Clear bit 12 of eax (the one worth 4096).","tests":[{"start":{"eax":65535},"target":{"eax":61439}},{"start":{"eax":4096},"target":{"eax":0}},{"start":{"eax":4095},"target":{"eax":4095}},{"start":{"eax":305419896},"target":{"eax":305415800}}],"par":{"bytes":3,"cycles":4},"solution":"and ah, 0xEF"}

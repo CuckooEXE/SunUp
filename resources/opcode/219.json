@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Product","goal":"Leave eax × ebx in eax.","tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":21}},{"start":{"eax":1000,"ebx":1000},"target":{"eax":1000000}},{"start":{"eax":12,"ebx":12},"target":{"eax":144}},{"start":{"eax":0,"ebx":5},"target":{"eax":0}}],"par":{"bytes":2,"cycles":16},"solution":"mul ebx"}

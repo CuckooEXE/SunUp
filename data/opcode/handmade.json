@@ -1,0 +1,202 @@
+{
+  "note": "The first Opcode puzzles, written by hand; data/opcode/generate.py puts them at the front of puzzles.json and adds the generated ones after. Each test gives a start state and a target; a register left out of 'start' begins at 0 and one left out of 'target' may end as anything. 'stack' lists 32-bit values with the top of the stack first; a target stack must match exactly. 'mem' is the puzzle's memory at address 0x4A7C3000: a list of values, each one 'cell' bytes wide (4 unless the puzzle says \"cell\": 1), or for byte cells a string. In a target, null in 'mem' means that cell may end as anything. Values are decimal numbers or strings like \"0x1F\"; a register can also start as \"mem\" or \"mem+8\" to point into the memory. 'ban' lists instruction names the player may not use. 'solution' is the setter's best program. Pars are not kept here: see pars.json. tests/opcode.test.js depends on the order of these puzzles.",
+  "puzzles": [
+    {
+      "title": "Trade places",
+      "goal": "Swap the values in eax and ebx.",
+      "tests": [
+        {"start": {"eax": 7, "ebx": 3}, "target": {"eax": 3, "ebx": 7}},
+        {"start": {"eax": 100, "ebx": 4096}, "target": {"eax": 4096, "ebx": 100}}
+      ],
+      "solution": "xchg eax, ebx"
+    },
+    {
+      "title": "Clean slate",
+      "goal": "Set eax to zero. Every register starts out holding junk.",
+      "tests": [
+        {"start": {"eax": 1234, "ebx": 77, "ecx": 5, "edx": 9, "esi": 3, "edi": 8}, "target": {"eax": 0}},
+        {"start": {"eax": -1, "ebx": 6, "ecx": 2, "edx": 31, "esi": 4, "edi": 15}, "target": {"eax": 0}}
+      ],
+      "solution": "xor eax, eax"
+    },
+    {
+      "title": "Keep one, triple one",
+      "goal": "Copy eax into ebx, and leave three times that value in eax.",
+      "tests": [
+        {"start": {"eax": 7, "ebx": 99}, "target": {"eax": 21, "ebx": 7}},
+        {"start": {"eax": 10, "ebx": 5}, "target": {"eax": 30, "ebx": 10}},
+        {"start": {"eax": -4, "ebx": 1}, "target": {"eax": -12, "ebx": -4}}
+      ],
+      "solution": "xchg eax, ebx\nlea eax, [ebx+ebx*2]"
+    },
+    {
+      "title": "Times ten",
+      "goal": "Multiply eax by ten, without a multiply instruction.",
+      "ban": ["imul", "mul"],
+      "tests": [
+        {"start": {"eax": 1}, "target": {"eax": 10}},
+        {"start": {"eax": 7}, "target": {"eax": 70}},
+        {"start": {"eax": -3}, "target": {"eax": -30}},
+        {"start": {"eax": 123}, "target": {"eax": 1230}}
+      ],
+      "solution": "lea eax, [eax+eax*4]\nadd eax, eax"
+    },
+    {
+      "title": "All ones",
+      "goal": "Set every bit of eax, so it reads -1. Every register starts out holding junk.",
+      "tests": [
+        {"start": {"eax": 5, "ebx": 77, "ecx": 12, "edx": 9, "esi": 3, "edi": 8}, "target": {"eax": -1}},
+        {"start": {"eax": "0x80000000", "ebx": 6, "ecx": 2, "edx": 31, "esi": 4, "edi": 15}, "target": {"eax": -1}}
+      ],
+      "solution": "or eax, -1"
+    },
+    {
+      "title": "Absolute value",
+      "goal": "Leave the absolute value of eax in eax.",
+      "tests": [
+        {"start": {"eax": 5}, "target": {"eax": 5}},
+        {"start": {"eax": -5}, "target": {"eax": 5}},
+        {"start": {"eax": 0}, "target": {"eax": 0}},
+        {"start": {"eax": -100}, "target": {"eax": 100}},
+        {"start": {"eax": 77}, "target": {"eax": 77}}
+      ],
+      "solution": "again: neg eax\njs again"
+    },
+    {
+      "title": "Stack shuffle",
+      "goal": "Swap the top two values on the stack. Registers can end as anything.",
+      "tests": [
+        {"start": {"stack": [1, 2]}, "target": {"stack": [2, 1]}},
+        {"start": {"stack": ["0x1111", "0x2222"]}, "target": {"stack": ["0x2222", "0x1111"]}}
+      ],
+      "solution": "pop eax\npop ebx\npush eax\npush ebx"
+    },
+    {
+      "title": "Running total",
+      "goal": "ecx holds a count n. Leave 1 + 2 + … + n in eax.",
+      "tests": [
+        {"start": {"ecx": 1}, "target": {"eax": 1}},
+        {"start": {"ecx": 4}, "target": {"eax": 10}},
+        {"start": {"ecx": 10}, "target": {"eax": 55}},
+        {"start": {"ecx": 100}, "target": {"eax": 5050}}
+      ],
+      "solution": "again: add eax, ecx\nloop again"
+    },
+    {
+      "title": "Odd or even",
+      "goal": "Leave 1 in eax if it holds an even number, and 0 if it holds an odd one.",
+      "tests": [
+        {"start": {"eax": 4}, "target": {"eax": 1}},
+        {"start": {"eax": 7}, "target": {"eax": 0}},
+        {"start": {"eax": 0}, "target": {"eax": 1}},
+        {"start": {"eax": 1001}, "target": {"eax": 0}},
+        {"start": {"eax": 123456}, "target": {"eax": 1}}
+      ],
+      "solution": "inc eax\nand eax, 1"
+    },
+    {
+      "title": "The bigger one",
+      "goal": "Leave the larger of eax and ebx in eax. The values are signed.",
+      "tests": [
+        {"start": {"eax": 3, "ebx": 9}, "target": {"eax": 9}},
+        {"start": {"eax": 9, "ebx": 3}, "target": {"eax": 9}},
+        {"start": {"eax": 5, "ebx": 5}, "target": {"eax": 5}},
+        {"start": {"eax": -2, "ebx": -7}, "target": {"eax": -2}}
+      ],
+      "solution": "cmp eax, ebx\ncmovl eax, ebx"
+    },
+    {
+      "title": "Low byte",
+      "goal": "Keep only the lowest byte of eax and clear the rest.",
+      "tests": [
+        {"start": {"eax": "0x12345678"}, "target": {"eax": "0x78"}},
+        {"start": {"eax": "0xFFFF"}, "target": {"eax": "0xFF"}},
+        {"start": {"eax": "0x100"}, "target": {"eax": 0}},
+        {"start": {"eax": "0xABCDEF01"}, "target": {"eax": 1}}
+      ],
+      "solution": "movzx eax, al"
+    },
+    {
+      "title": "Third from the top",
+      "goal": "Copy the third value on the stack into eax, and leave the stack as it was.",
+      "tests": [
+        {"start": {"eax": 99, "stack": [1, 2, 3]}, "target": {"eax": 3, "stack": [1, 2, 3]}},
+        {"start": {"eax": 99, "stack": [10, 20, 30]}, "target": {"eax": 30, "stack": [10, 20, 30]}}
+      ],
+      "solution": "mov eax, [esp+8]"
+    },
+    {
+      "title": "Power of two",
+      "goal": "ecx holds n. Leave 2 to the power n in eax.",
+      "tests": [
+        {"start": {"ecx": 0}, "target": {"eax": 1}},
+        {"start": {"ecx": 3}, "target": {"eax": 8}},
+        {"start": {"ecx": 10}, "target": {"eax": 1024}},
+        {"start": {"ecx": 31}, "target": {"eax": "0x80000000"}}
+      ],
+      "solution": "inc eax\nshl eax, cl"
+    },
+    {
+      "title": "Which way",
+      "goal": "Leave the sign of eax in eax: 1 if it is positive, -1 if negative, 0 if zero.",
+      "tests": [
+        {"start": {"eax": 5}, "target": {"eax": 1}},
+        {"start": {"eax": -9}, "target": {"eax": -1}},
+        {"start": {"eax": 0}, "target": {"eax": 0}},
+        {"start": {"eax": 1000}, "target": {"eax": 1}},
+        {"start": {"eax": -1}, "target": {"eax": -1}}
+      ],
+      "solution": "cdq\nneg eax\nadc edx, edx\nxchg eax, edx"
+    },
+    {
+      "title": "Mirror",
+      "goal": "Reverse the order of the four bytes in eax.",
+      "tests": [
+        {"start": {"eax": "0x11223344"}, "target": {"eax": "0x44332211"}},
+        {"start": {"eax": "0xDEADBEEF"}, "target": {"eax": "0xEFBEADDE"}}
+      ],
+      "solution": "bswap eax"
+    },
+    {
+      "title": "Fill it in",
+      "goal": "edi points at some bytes and ecx holds a count. Write the byte in al into that many of them.",
+      "cell": 1,
+      "tests": [
+        {"start": {"eax": 7, "ecx": 4, "edi": "mem", "mem": [0, 0, 0, 0, 9]}, "target": {"mem": [7, 7, 7, 7, 9]}},
+        {"start": {"eax": "0x41", "ecx": 2, "edi": "mem", "mem": [1, 2, 3, 4, 5]}, "target": {"mem": ["0x41", "0x41", 3, 4, 5]}}
+      ],
+      "solution": "rep stosb"
+    },
+    {
+      "title": "Swap in place",
+      "goal": "esi points at two values in memory. Swap them.",
+      "tests": [
+        {"start": {"esi": "mem", "mem": [1, 2]}, "target": {"mem": [2, 1]}},
+        {"start": {"esi": "mem", "mem": ["0x1111", "0x2222"]}, "target": {"mem": ["0x2222", "0x1111"]}}
+      ],
+      "solution": "lodsd\nxchg eax, [esi]\nmov [esi-4], eax"
+    },
+    {
+      "title": "Add them up",
+      "goal": "esi points at four values in memory and ecx holds their count. Leave their sum in eax.",
+      "tests": [
+        {"start": {"esi": "mem", "ecx": 4, "mem": [1, 2, 3, 4]}, "target": {"eax": 10}},
+        {"start": {"esi": "mem", "ecx": 4, "mem": [10, 20, 30, 40]}, "target": {"eax": 100}},
+        {"start": {"esi": "mem", "ecx": 4, "mem": [-5, 5, 7, 0]}, "target": {"eax": 7}}
+      ],
+      "solution": "again: add eax, [esi+ecx*4-4]\nloop again"
+    },
+    {
+      "title": "How long",
+      "goal": "edi points at text that ends with a zero byte. Leave the number of bytes before the zero in ecx.",
+      "cell": 1,
+      "tests": [
+        {"start": {"edi": "mem", "mem": "hi\u0000"}, "target": {"ecx": 2}},
+        {"start": {"edi": "mem", "mem": "hello\u0000"}, "target": {"ecx": 5}},
+        {"start": {"edi": "mem", "mem": "\u0000"}, "target": {"ecx": 0}},
+        {"start": {"edi": "mem", "mem": "opcode!\u0000"}, "target": {"ecx": 7}}
+      ],
+      "solution": "again: scasb\nloopne again\nnot ecx"
+    }
+  ]
+}

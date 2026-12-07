@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Let it go","goal":"Remove the top value of the stack. Registers can end as anything.","tests":[{"start":{"stack":[5,6]},"target":{"stack":[6]}},{"start":{"stack":[7,8,9]},"target":{"stack":[8,9]}}],"par":{"bytes":1,"cycles":8},"solution":"pop eax"}

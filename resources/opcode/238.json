@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"The last digit","goal":"Leave the last decimal digit of eax in eax.","tests":[{"start":{"eax":7},"target":{"eax":7}},{"start":{"eax":100},"target":{"eax":0}},{"start":{"eax":1234},"target":{"eax":4}},{"start":{"eax":99},"target":{"eax":9}}],"par":{"bytes":5,"cycles":64},"solution":"mov cl, 10\ndiv ecx\nxchg eax, edx"}

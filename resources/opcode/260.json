@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Put it there","goal":"edi points at a place in memory. Store eax there.","cell":4,"tests":[{"start":{"eax":7,"edi":1249652736,"mem":[0,0]},"target":{"mem":[7,0]}},{"start":{"eax":4294967287,"edi":1249652736,"mem":[5,5]},"target":{"mem":[4294967287,5]}}],"par":{"bytes":1,"cycles":10},"solution":"stosd"}

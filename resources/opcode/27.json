@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"One twenty-eight more","goal":"Add 128 to eax.","tests":[{"start":{"eax":0},"target":{"eax":128}},{"start":{"eax":1},"target":{"eax":129}},{"start":{"eax":4294967168},"target":{"eax":0}},{"start":{"eax":1000},"target":{"eax":1128}}],"par":{"bytes":3,"cycles":4},"solution":"sub eax, -128"}

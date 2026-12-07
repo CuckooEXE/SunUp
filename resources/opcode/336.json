@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"A weighted sum","goal":"Leave eax + 8 × ebx + 100 in eax.","tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":131}},{"start":{"eax":100,"ebx":58},"target":{"eax":664}},{"start":{"eax":12,"ebx":12},"target":{"eax":208}},{"start":{"eax":1000,"ebx":999},"target":{"eax":9092}}],"par":{"bytes":4,"cycles":8},"solution":"lea eax, [eax+ebx*8+100]"}

@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Number to digit","goal":"eax is from 0 to 9. Leave the character code of that digit in eax: 48 for 0, 57 for 9.","tests":[{"start":{"eax":0},"target":{"eax":48}},{"start":{"eax":9},"target":{"eax":57}},{"start":{"eax":5},"target":{"eax":53}}],"par":{"bytes":2,"cycles":3},"solution":"or al, 48"}

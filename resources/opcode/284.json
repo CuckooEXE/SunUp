@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Drop the top bit","goal":"Clear the top bit of eax.","tests":[{"start":{"eax":305419896},"target":{"eax":305419896}},{"start":{"eax":3735928559},"target":{"eax":1588444911}},{"start":{"eax":255},"target":{"eax":255}},{"start":{"eax":2147483649},"target":{"eax":1}}],"par":{"bytes":4,"cycles":8},"solution":"btr eax, 31"}

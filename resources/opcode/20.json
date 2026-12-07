@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Clear bit 7","goal":"Clear bit 7 of eax (the one worth 128).","tests":[{"start":{"eax":255},"target":{"eax":127}},{"start":{"eax":128},"target":{"eax":0}},{"start":{"eax":127},"target":{"eax":127}},{"start":{"eax":305420024},"target":{"eax":305419896}}],"par":{"bytes":2,"cycles":4},"solution":"and al, 127"}

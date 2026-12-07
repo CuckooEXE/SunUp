@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Let two go","goal":"Remove the top two values of the stack. Registers can end as anything.","tests":[{"start":{"stack":[5,6,7]},"target":{"stack":[7]}},{"start":{"stack":[7,8]},"target":{"stack":[]}}],"par":{"bytes":2,"cycles":16},"solution":"pop eax\npop eax"}

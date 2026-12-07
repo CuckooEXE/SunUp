@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Squares apart","goal":"Leave eax² − ebx² in eax.","tests":[{"start":{"eax":5,"ebx":3},"target":{"eax":16}},{"start":{"eax":13,"ebx":12},"target":{"eax":25}},{"start":{"eax":10,"ebx":1},"target":{"eax":99}},{"start":{"eax":7,"ebx":7},"target":{"eax":0}}],"par":{"bytes":7,"cycles":28},"solution":"lea ecx, [eax+ebx]\nsub eax, ebx\nmul ecx"}

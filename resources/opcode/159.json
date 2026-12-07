@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Toggle bit 3","goal":"Flip bit 3 of eax (the one worth 8).","tests":[{"start":{"eax":0},"target":{"eax":8}},{"start":{"eax":8},"target":{"eax":0}},{"start":{"eax":255},"target":{"eax":247}},{"start":{"eax":305419896},"target":{"eax":305419888}}],"par":{"bytes":2,"cycles":4},"solution":"xor al, 8"}

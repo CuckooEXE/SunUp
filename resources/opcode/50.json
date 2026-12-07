@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"A thousandth","goal":"Leave eax ÷ 1000 in eax, rounded down. eax is unsigned.","tests":[{"start":{"eax":7},"target":{"eax":0}},{"start":{"eax":1000},"target":{"eax":1}},{"start":{"eax":123456},"target":{"eax":123}},{"start":{"eax":99999},"target":{"eax":99}}],"par":{"bytes":6,"cycles":60},"solution":"mov cx, 1000\ndiv ecx"}

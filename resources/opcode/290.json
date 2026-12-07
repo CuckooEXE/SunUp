@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Upside down","goal":"The stack holds three values. Reverse their order. Registers can end as anything.","tests":[{"start":{"stack":[1,2,3]},"target":{"stack":[3,2,1]}},{"start":{"stack":[10,20,30]},"target":{"stack":[30,20,10]}}],"par":{"bytes":6,"cycles":90},"solution":"pop eax\npop ebx\npop ecx\npush eax\npush ebx\npush ecx"}

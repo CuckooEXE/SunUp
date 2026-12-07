@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"Square of the sum","goal":"Leave (eax + ebx)² in eax.","tests":[{"start":{"eax":3,"ebx":4},"target":{"eax":49}},{"start":{"eax":5,"ebx":12},"target":{"eax":289}},{"start":{"eax":1,"ebx":0},"target":{"eax":1}},{"start":{"eax":10,"ebx":10},"target":{"eax":400}}],"par":{"bytes":4,"cycles":20},"solution":"add eax, ebx\nmul eax"}

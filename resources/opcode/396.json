@@ -1,0 +1,1 @@
+{"arch":"x86","bits":32,"title":"One, four and one","goal":"Leave eax + 4 × ebx + 1 in eax.","tests":[{"start":{"eax":7,"ebx":3},"target":{"eax":20}},{"start":{"eax":100,"ebx":58},"target":{"eax":333}},{"start":{"eax":12,"ebx":12},"target":{"eax":61}},{"start":{"eax":1000,"ebx":999},"target":{"eax":4997}}],"par":{"bytes":4,"cycles":8},"solution":"lea eax, [eax+ebx*4+1]"}

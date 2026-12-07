@@ -2,7 +2,7 @@
 T.suite('site', function () {
   'use strict';
 
-  var SLUGS = ['fiver', 'minigrid', 'fourfold', 'insideout', 'outline', 'cargo', 'whereabouts', 'deepcut', 'toscale'];
+  var SLUGS = ['fiver', 'minigrid', 'fourfold', 'insideout', 'outline', 'cargo', 'whereabouts', 'deepcut', 'toscale', 'opcode'];
   // Games marked `hidden: true` in assets/site.js keep their page but are not listed anywhere.
   var HIDDEN = Sunup.ALL_GAMES.filter(function (g) { return g.hidden; }).map(function (g) { return g.slug; });
   var LISTED = SLUGS.filter(function (s) { return HIDDEN.indexOf(s) < 0; });
@@ -159,7 +159,8 @@ T.suite('site', function () {
   SLUGS.forEach(function (slug) {
     T.test(slug + ': puzzle data is in place and the page loads', async function (t) {
       var meta = await t.json('resources/' + slug + '/meta.json');
-      t.ok(meta.count >= 100, 'at least 100 days of puzzles (has ' + meta.count + ')');
+      var least = 100;
+      t.ok(meta.count >= least, 'at least ' + least + ' days of puzzles (has ' + meta.count + ')');
       await t.json('resources/' + slug + '/0.json');
       await t.json('resources/' + slug + '/' + (meta.count - 1) + '.json');
       await t.puzzle(slug, t.realDay());
