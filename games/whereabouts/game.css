@@ -127,9 +127,12 @@ main#game { max-width: 640px; }
 /* ----- outside #game: lightbox and dialog contents ----- */
 .whereabouts-lightbox {
   position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 8px;
+  grid-template-columns: minmax(0, 1fr);   /* one column exactly as wide as the box */
   background: rgba(10, 12, 18, .93); cursor: zoom-out;
 }
-.whereabouts-lightbox img { display: block; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); object-fit: contain; border-radius: 6px; }
+/* Width from the box, not 100vw: 100vw counts a classic (non-overlay) scrollbar, so the photo
+   would run under it. */
+.whereabouts-lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); object-fit: contain; border-radius: 6px; }
 .whereabouts-lightbox-x { position: fixed; top: 12px; right: 12px; }
 
 .whereabouts-end-total { color: var(--ink-2); }

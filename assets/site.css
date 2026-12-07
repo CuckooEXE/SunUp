@@ -81,7 +81,20 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 16px; flex: 1; }
 .su-title h1 { font-size: 20px; font-weight: 800; }
 .su-sub { font-size: 12px; color: var(--ink-2); }
 .su-actions { justify-self: end; display: flex; gap: 6px; }
-@media (max-width: 420px) { .su-home-text { display: none; } }
+@media (max-width: 420px) {
+  .su-home-text { display: none; }
+  /* On a phone the side columns shrink to their content and the title takes the rest, so the
+     "#N · date · archive" line stays on one line. A two-line header is 23px taller and pushes
+     games that size themselves to the screen (Minigrid's keyboard) off the bottom. */
+  .su-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 10px 12px; }
+  .su-title { min-width: 0; }
+  .su-title h1, .su-sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 360px) {
+  /* Room for "#1350 · Sep 11, 2029 · archive" at 320px, even next to a classic scrollbar. */
+  .su-bar { gap: 4px; padding: 10px 8px; }
+  .su-sub { font-size: 11px; }
+}
 
 /* ----- buttons ----- */
 .su-btn {
@@ -104,7 +117,9 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 16px; flex: 1; }
 .su-toasts { position: fixed; top: 76px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 60; }
 .su-toast { background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 700; box-shadow: var(--shadow); transition: opacity .25s; }
 .su-toast.out { opacity: 0; }
-.su-overlay { position: fixed; inset: 0; background: rgba(15, 18, 26, .55); display: grid; place-items: center; padding: 16px; z-index: 50; overflow-y: auto; }
+/* One column exactly as wide as the overlay: with an auto column the card's width: 100% follows its own
+   content, and a tall card that brings up a classic scrollbar ends up under that scrollbar. */
+.su-overlay { position: fixed; inset: 0; background: rgba(15, 18, 26, .55); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; z-index: 50; overflow-y: auto; }
 .su-modal { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); width: 100%; max-width: 440px; padding: 18px 20px 20px; border-top: 5px solid var(--accent); }
 .su-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .su-modal-head h2 { font-size: 20px; }

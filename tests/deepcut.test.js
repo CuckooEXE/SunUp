@@ -325,7 +325,7 @@ T.suite('deepcut', function () {
     await accepted(t, page, f, f.hit.alias.toUpperCase(), f.hit.row);
     t.log('day ' + f.day + ': "' + f.hit.alias + '" accepted for "' + f.hit.row[0] + '"');
     // Every form of one answer leads to the same row, never to two different ones.
-    var owners = {};
+    var owners = Object.create(null);   // no prototype: an answer key such as "constructor" must not look taken
     f.prompt.a.forEach(function (row, i) { row[2].forEach(function (k) { t.ok(owners[k] === undefined, 'key "' + k + '" belongs to one answer'); owners[k] = i; }); });
   });
 
@@ -983,7 +983,7 @@ T.suite('deepcut', function () {
         var domains = {};
         puzzle.prompts.forEach(function (p) {
           seenPrompts++;
-          var at = where + ' "' + p.q + '"', owner = {};
+          var at = where + ' "' + p.q + '"', owner = Object.create(null);   // no prototype: see owners above
           if (domains[p.domain]) problems.push(at + ': second prompt of domain ' + p.domain + ' on one day');
           domains[p.domain] = true;
           if (p.a.length < 5) problems.push(at + ': only ' + p.a.length + ' answers');

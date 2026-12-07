@@ -4,8 +4,14 @@
 Standard library only (Python 3.9+). Nothing here is needed to *serve* the site:
 the generated files are committed, so GitHub Pages just serves the repo as-is.
 
-    python3 tools/build.py            # rebuild every game
-    python3 tools/build.py fiver      # rebuild one game
+    python3 tools/build.py            # rebuild every game that is built from data/
+    python3 tools/build.py cargo      # rebuild one game
+    python3 tools/build.py --imported fiver   # also rebuild an imported game from data/
+
+The games in IMPORTED take their puzzles from an outside corpus, copied into
+resources/ as finished files. data/ does not hold them, so a build would replace
+them with the older puzzles from data/. The build skips those games unless
+--imported is given.
 
 Each game has tools/builders/<slug>.py exposing build(data_dir, out_dir) -> list of puzzles
 (JSON-serialisable, one per day). This script writes them to resources/<slug>/<n>.json
@@ -21,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GAMES = ["fiver", "minigrid", "fourfold", "insideout", "outline", "cargo", "whereabouts", "deepcut", "toscale"]
+# Games whose resources/ files are imported, not built from data/ (see the docstring).
+IMPORTED = {"fiver", "minigrid", "fourfold", "insideout", "outline", "deepcut"}
 
 
 def write_if_changed(path, text):
@@ -56,12 +64,17 @@ def build_game(slug):
 
 
 def main(argv):
-    targets = argv[1:] or GAMES
+    args = argv[1:]
+    imported = "--imported" in args
+    targets = [a for a in args if a != "--imported"] or GAMES
     unknown = [t for t in targets if t not in GAMES]
     if unknown:
         raise SystemExit("unknown game(s): %s" % ", ".join(unknown))
     print("Building resources/")
     for slug in targets:
+        if slug in IMPORTED and not imported:
+            print("  %-12s skipped (imported puzzles; use --imported to rebuild from data/)" % slug)
+            continue
         build_game(slug)
 
 

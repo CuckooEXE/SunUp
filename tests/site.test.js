@@ -90,6 +90,25 @@ T.suite('site', function () {
     t.eq(page.win.Sunup.today(), t.realDay(), 'a bad day number falls back to today');
   });
 
+  T.test('on a phone the header stays one line high and shows the whole day label', async function (t) {
+    // A two-line header pushes games that size themselves to the screen (the Minigrid keyboard) off the bottom.
+    var heights = {};
+    for (var day of [0, 1349]) {               // "#1 · Jan 1, 2026 · archive" and "#1350 · Sep 11, 2029 · archive"
+      var page = await t.open('games/minigrid/?day=' + day, { wait: '.mg-cell' });
+      var frame = page.win.frameElement;
+      for (var w of [320, 375]) {
+        t.viewport(w + frame.offsetWidth - frame.clientWidth, 640 + frame.offsetHeight - frame.clientHeight);
+        var at = w + ' px, day ' + day + ': ', sub = page.$('.su-sub'), bar = page.$('.su-bar').getBoundingClientRect();
+        var lineH = parseFloat(page.win.getComputedStyle(sub).lineHeight) || 16;
+        t.ok(sub.getBoundingClientRect().height < lineH * 1.5, at + 'the day label is one line (' + sub.getBoundingClientRect().height + ' px high)');
+        t.ok(sub.scrollWidth <= sub.clientWidth + 0.5, at + 'the day label is not cut off (' + sub.scrollWidth + ' > ' + sub.clientWidth + ')');
+        t.ok(bar.right <= page.doc.documentElement.clientWidth + 0.5, at + 'the header is on screen');
+        if (heights[w] === undefined) heights[w] = bar.height;
+        t.ok(Math.abs(bar.height - heights[w]) < 0.5, at + 'the header is ' + bar.height + ' px high, the same as for day 0 (' + heights[w] + ')');
+      }
+    }
+  });
+
   T.test('finish() records once; only today counts towards statistics', async function (t) {
     var page = await t.open('index.html'), S = page.win.Sunup, today = S.realDay();
     S.finish('fiver', 12, { won: true, score: 2, summary: '2/6' });

@@ -6,7 +6,7 @@ A new puzzle for every game appears each day at **midnight EST** (00:00 UTC-5, f
 | Game | What you do |
 | --- | --- |
 | Fiver | Find the five-letter word in six tries |
-| Minigrid | Solve a small crossword (usually 5×5; hand-made grids can be any rectangle) |
+| Minigrid | Solve a small crossword (usually 5×5 or 7×7; a grid can be any rectangle up to 10×10) |
 | Fourfold | Sort sixteen words into four groups |
 | Inside Out | Solve clues nested inside other clues |
 | Outline | Name the country from its silhouette |
@@ -39,7 +39,7 @@ games/<slug>/               one folder per game: index.html, game.js, game.css
 resources/<slug>/<n>.json   one puzzle per day, generated, committed
 resources/<slug>/meta.json  {"count": N}
 resources/<slug>/...        other static files a game needs (word lists, SVGs, photos)
-data/<slug>/                human-edited source content the puzzles are generated from
+data/<slug>/                human-edited source content the puzzles are generated from (not for imported games)
 tools/build.py              regenerates resources/ from data/ (Python 3.9+, stdlib only)
 tools/builders/<slug>.py    one builder per game
 tools/serve.py              local static server for testing
@@ -70,11 +70,17 @@ puzzle, and it can export/import everything as a JSON backup.
 Edit the content in `data/<slug>/`, then:
 
 ```
-python3 tools/build.py          # everything
-python3 tools/build.py fiver    # one game
+python3 tools/build.py          # every game that is built from data/
+python3 tools/build.py cargo    # one game
 ```
 
 Commit the changed files under `resources/`.
+
+**Imported games.** The puzzles for Fiver, Minigrid, Fourfold, Inside Out, Outline and Deep Cut are
+not built from `data/`. They come from an outside puzzle corpus that is converted to these file shapes
+and copied into `resources/<slug>/` as finished files. These games are in `IMPORTED` in
+`tools/build.py`, and the build skips them. `python3 tools/build.py --imported fiver` still rebuilds
+one from `data/`, but that replaces the imported puzzles with the older ones in `data/`.
 
 The build only writes files whose content changed, so a rebuild with no content edits touches nothing.
 (That matters if the folder lives somewhere synced, such as an iCloud Desktop: rewriting identical files
